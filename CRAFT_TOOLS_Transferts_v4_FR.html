@@ -9,28 +9,28 @@
 <title>CRAFT TOOLS — Transferts v3</title>
 <style>
 :root{
-  --bg:#0D1117;
-  --surface:#161B22;
-  --surface2:#1C2333;
-  --border:#30363D;
-  --border2:#21262D;
-  --accent:#58A6FF;
-  --accent2:#D4A017;
-  --text:#E6EDF3;
-  --muted:#8B949E;
-  --green:#3FB950;
-  --red:#F85149;
-  --hover:#1F2937;
-  --makh:#0D2137;
-  --dep:#2A1F00;
-  --gold:#D4A017;
+  --bg:#F0F4F8;
+  --surface:#FFFFFF;
+  --surface2:#E8EEF4;
+  --border:#CBD5E0;
+  --border2:#E2E8F0;
+  --accent:#2563EB;
+  --accent2:#D97706;
+  --text:#1E293B;
+  --muted:#64748B;
+  --green:#16A34A;
+  --red:#DC2626;
+  --hover:#EFF6FF;
+  --makh:#DBEAFE;
+  --dep:#FEF3C7;
+  --gold:#D97706;
   --f:'Segoe UI','Cairo',Tahoma,Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--f);background:var(--bg);color:var(--text);min-height:100vh}
 
 /* HEADER */
-header{background:linear-gradient(135deg,#0D1117 0%,#161B22 100%);color:var(--text);display:flex;align-items:center;
+header{background:linear-gradient(135deg,#1E3A5F 0%,#2563EB 100%);color:#fff;display:flex;align-items:center;
   justify-content:space-between;padding:0 20px;height:56px;
   position:sticky;top:0;z-index:200;border-bottom:1px solid var(--border);box-shadow:0 2px 16px rgba(0,0,0,.4)}
 .brand{display:flex;align-items:center;gap:10px}
@@ -48,7 +48,7 @@ header{background:linear-gradient(135deg,#0D1117 0%,#161B22 100%);color:var(--te
 #clock{font-variant-numeric:tabular-nums;opacity:.8;font-size:12px}
 
 /* TABS */
-.tabs{background:var(--surface);border-bottom:1px solid var(--border);
+.tabs{background:#ffffff;border-bottom:1px solid var(--border);
   display:flex;padding:0 20px;position:sticky;top:56px;z-index:100;overflow-x:auto}
 .tab-btn{padding:12px 18px;font-size:12px;font-weight:700;cursor:pointer;
   color:var(--muted);border:none;border-bottom:2px solid transparent;
@@ -69,7 +69,7 @@ main{max-width:1080px;margin:0 auto;padding:20px 14px 60px}
 
 /* STOCK STATUS */
 .stock-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;
-  background:var(--surface);border:1px solid var(--border);border-radius:9px;
+  background:#ffffff;border:1px solid var(--border);border-radius:9px;
   font-size:12px;margin-bottom:16px;box-shadow:0 1px 8px rgba(0,0,0,.2)}
 #stockDot{width:9px;height:9px;border-radius:50%;background:#ccc;flex-shrink:0}
 .refresh-btn{margin-right:0;margin-left:auto;background:none;border:none;
@@ -77,7 +77,7 @@ main{max-width:1080px;margin:0 auto;padding:20px 14px 60px}
 
 /* STATS */
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+.stat{background:#ffffff;border:1px solid var(--border);border-radius:10px;
   padding:14px 16px;display:flex;flex-direction:column;gap:3px;
   transition:border-color .2s,transform .15s;cursor:default}
 .stat:hover{border-color:var(--accent);transform:translateY(-1px)}
@@ -89,7 +89,7 @@ main{max-width:1080px;margin:0 auto;padding:20px 14px 60px}
 .stat.blue .stat-v{color:var(--accent)}
 
 /* SEARCH BOX */
-.search-box{background:var(--surface);border:1px solid var(--border);
+.search-box{background:#ffffff;border:1px solid var(--border);
   border-radius:12px;padding:16px;margin-bottom:20px;
   box-shadow:0 2px 12px rgba(0,0,0,.3)}
 .search-title{font-size:13px;font-weight:800;color:var(--accent);
@@ -98,12 +98,12 @@ main{max-width:1080px;margin:0 auto;padding:20px 14px 60px}
 .search-title::before{content:"";display:inline-block;width:3px;height:16px;background:linear-gradient(var(--accent),var(--accent2));border-radius:2px}
 .search-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #searchInput{flex:1;min-width:200px;padding:9px 12px;border:1.5px solid var(--border);
-  border-radius:8px;font-size:13px;font-family:var(--f);background:var(--surface2);color:var(--text)}
-#searchInput:focus{outline:none;border-color:var(--accent);background:#1a2233;
+  border-radius:8px;font-size:13px;font-family:var(--f);background:var(--bg);color:var(--text)}
+#searchInput:focus{outline:none;border-color:var(--accent);background:var(--bg);
   box-shadow:0 0 0 3px rgba(88,166,255,.12)}
 .search-hint{font-size:11px;color:var(--muted)}
 /* Article card from search */
-.art-result{display:none;background:var(--surface2);border:1.5px solid var(--accent);
+.art-result{display:none;background:#f0f4f8;border:1.5px solid var(--accent);
   border-radius:10px;padding:13px 16px;margin-top:10px;
   box-shadow:0 0 16px rgba(88,166,255,.12)}
 .art-result.show{display:block}
@@ -122,7 +122,7 @@ main{max-width:1080px;margin:0 auto;padding:20px 14px 60px}
 .use-art-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(88,166,255,.4)}
 /* Dropdown suggestions */
 .suggestions{position:relative}
-#suggestList{position:absolute;top:100%;right:0;left:0;background:var(--surface2);
+#suggestList{position:absolute;top:100%;right:0;left:0;background:#ffffff;
   border:1.5px solid var(--accent);border-radius:9px;
   box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:500;
   max-height:260px;overflow-y:auto;display:none;min-width:300px}
@@ -130,14 +130,14 @@ main{max-width:1080px;margin:0 auto;padding:20px 14px 60px}
 .sg-item{display:flex;align-items:center;gap:10px;padding:9px 12px;
   cursor:pointer;border-bottom:1px solid var(--border2);font-size:12px;transition:background .1s}
 .sg-item:last-child{border-bottom:none}
-.sg-item:hover,.sg-item.active{background:var(--hover)}
-.sg-code{font-family:monospace;font-size:10px;color:var(--muted);width:70px;flex-shrink:0}
+.sg-item:hover,.sg-item.active{background:#eff6ff}
 .sg-name{flex:1;font-weight:700}
 .sg-qty{font-size:11px;font-weight:700;color:var(--green);white-space:nowrap}
 .sg-low{color:var(--red)}
+.sg-check{flex-shrink:0;width:17px;height:17px;cursor:pointer;accent-color:var(--accent)}
 
 /* FORM */
-.form-card{background:var(--surface);border:1px solid var(--border);
+.form-card{background:#ffffff;border:1px solid var(--border);
   border-radius:12px;padding:18px;margin-bottom:20px;
   box-shadow:0 2px 12px rgba(0,0,0,.3)}
 .form-title{font-size:13px;font-weight:800;color:var(--accent);
@@ -148,10 +148,10 @@ main{max-width:1080px;margin:0 auto;padding:20px 14px 60px}
 .fg{display:flex;flex-direction:column;gap:4px}
 .fg label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase}
 .fg input,.fg select,.fg textarea{border:1.5px solid var(--border);border-radius:7px;
-  padding:8px 10px;font-size:13px;font-family:var(--f);background:var(--surface2);
-  color:var(--text);width:100%;transition:border-color .15s}
-.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--accent);background:#1a2233;
-  box-shadow:0 0 0 3px rgba(88,166,255,.12)}
+  padding:8px 10px;font-size:13px;font-family:var(--f);background:#ffffff;
+  color:#1e293b;width:100%;transition:border-color .15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--accent);background:#ffffff;
+  box-shadow:0 0 0 3px rgba(37,99,235,.12)}
 .fg.full{grid-column:1/-1}
 .fg textarea{resize:vertical;min-height:46px}
 #selectedArticleBadge{display:none;padding:7px 13px;background:var(--makh);
@@ -160,7 +160,7 @@ main{max-width:1080px;margin:0 auto;padding:20px 14px 60px}
 #selectedArticleBadge.show{display:flex}
 .dir-row{display:flex;gap:7px}
 .dir-btn{flex:1;padding:8px;border:1.5px solid var(--border);border-radius:7px;
-  background:var(--surface2);cursor:pointer;font-size:11px;font-weight:700;
+  background:#f0f4f8;cursor:pointer;font-size:11px;font-weight:700;
   color:var(--muted);font-family:var(--f);transition:all .15s}
 .dir-btn:hover{border-color:var(--accent);color:var(--accent)}
 .dir-btn.sel.m2d{border-color:var(--accent);background:var(--makh);color:var(--accent);box-shadow:0 0 8px rgba(88,166,255,.2)}
@@ -172,7 +172,7 @@ main{max-width:1080px;margin:0 auto;padding:20px 14px 60px}
 .btn-submit:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(88,166,255,.4)}
 
 /* TABLE CARD */
-.tcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+.tcard{background:#ffffff;border:1px solid var(--border);border-radius:12px;overflow:hidden;
   box-shadow:0 2px 16px rgba(0,0,0,.3)}
 .thead{display:flex;align-items:center;justify-content:space-between;
   padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
@@ -192,13 +192,13 @@ input[type=file]{display:none}
 .fbar{padding:8px 16px;border-bottom:1px solid var(--border);
   display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .fbar select,.fbar input[type=text]{border:1.5px solid var(--border);border-radius:6px;
-  padding:5px 8px;font-size:11px;font-family:var(--f);background:var(--surface2);color:var(--text)}
+  padding:5px 8px;font-size:11px;font-family:var(--f);background:#f0f4f8;color:var(--text)}
 #saveBar{background:rgba(63,185,80,.1);border-bottom:1px solid rgba(63,185,80,.2);padding:4px 16px;
   font-size:11px;color:var(--green);font-weight:700;display:none;align-items:center}
 #saveBar.show{display:flex}
 
 table{width:100%;border-collapse:collapse;font-size:11px}
-thead tr{background:var(--surface2)}
+thead tr{background:#f0f4f8}
 th{padding:8px 10px;text-align:right;font-weight:700;color:var(--muted);
   font-size:10px;text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap}
 td{padding:8px 10px;border-bottom:1px solid #F0EDE8;vertical-align:middle}
@@ -238,19 +238,19 @@ tbody tr.rejected td{opacity:.45}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;
   display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 .modal.open{display:flex}
-.mbox{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:22px;width:90%;max-width:420px;
+.mbox{background:#f0f4f8;border:1px solid var(--border);border-radius:14px;padding:22px;width:90%;max-width:420px;
   box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .mtitle{font-size:14px;font-weight:800;color:var(--accent);margin-bottom:14px}
 .mrow{display:flex;justify-content:space-between;align-items:center;
   padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
 .mrow:last-of-type{border-bottom:none}
 .mrow input{width:130px;padding:5px 8px;border:1.5px solid var(--border);
-  border-radius:6px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text)}
+  border-radius:6px;font-size:12px;font-family:var(--f);background:#ffffff;color:var(--text)}
 .macts{display:flex;gap:7px;margin-top:14px;justify-content:flex-start}
 
 /* DASHBOARD */
 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.dcard{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:16px;
+.dcard{background:#ffffff;border:1px solid var(--border);border-radius:11px;padding:16px;
   box-shadow:0 2px 12px rgba(0,0,0,.25);transition:border-color .2s}
 .dcard:hover{border-color:var(--accent)}
 .dtitle{font-size:12px;font-weight:800;color:var(--accent);margin-bottom:12px}
@@ -277,7 +277,7 @@ tbody tr.rejected td{opacity:.45}
 
 /* TOAST */
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
-  background:var(--surface2);border:1px solid var(--accent);color:var(--text);
+  background:#f0f4f8;border:1px solid var(--accent);color:var(--text);
   padding:9px 20px;border-radius:26px;font-size:12px;font-weight:700;
   opacity:0;pointer-events:none;transition:opacity .3s;
   z-index:999;max-width:90%;text-align:center;
@@ -292,6 +292,9 @@ tbody tr.rejected td{opacity:.45}
   .art-result-grid{grid-template-columns:1fr 1fr}
 }
 </style>
+<!-- Firebase SDK (compat, pour usage simple sans bundler) -->
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
 </head>
 <body>
 
@@ -308,6 +311,7 @@ tbody tr.rejected td{opacity:.45}
     <input id="userInput" type="text" placeholder="Votre nom..."
       onblur="saveUser()" onkeydown="if(event.key==='Enter')saveUser()">
     <span id="clock">--:--:--</span>
+    <span id="autoSaveIndicator" style="font-size:10px;opacity:.7;color:#a0c4ff">💾 —</span>
   </div>
 </header>
 
@@ -351,16 +355,39 @@ tbody tr.rejected td{opacity:.45}
           oninput="onSearch(this.value)" onkeydown="onSearchKey(event)" autocomplete="off">
         <div id="suggestList"></div>
       </div>
+      <button onclick="openCatalogModalFiltered()" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0">📦 Disponible</button>
       <span class="search-hint">Résultats en temps réel — stock CRAFT TOOLS</span>
+    </div>
+    <div id="stockDispoBanner" style="display:none;margin-top:8px;padding:10px 14px;background:#f0fdf4;border:2px solid #16a34a;border-radius:10px;align-items:center;gap:12px">
+      <div style="flex:1">
+        <div style="font-size:10px;color:#6b7280;margin-bottom:2px">السلعة المختارة</div>
+        <div id="dispoBannerName" style="font-size:13px;font-weight:900;color:#1e293b"></div>
+      </div>
+      <div style="text-align:center;border-left:1px solid #bbf7d0;padding-left:12px">
+        <div style="font-size:10px;color:#6b7280">الكمية المتاحة</div>
+        <div id="dispoBannerQte" style="font-size:24px;font-weight:900;color:#16a34a;line-height:1">—</div>
+      </div>
     </div>
     <div class="art-result" id="artResult">
       <div class="art-code" id="arCode"></div>
       <div class="art-name" id="arName"></div>
       <div class="art-result-grid">
-        <div class="art-kpi"><div class="art-kpi-l">📦 Stock actuel</div><div class="art-kpi-v stock" id="arQte">—</div></div>
+        <div class="art-kpi" onclick="fillQty()" style="cursor:pointer;title:'Cliquer pour remplir la quantité'"><div class="art-kpi-l">📦 Stock actuel</div><div class="art-kpi-v stock" id="arQte" style="text-decoration:underline dotted;cursor:pointer" title="Cliquer pour utiliser cette quantité">—</div></div>
         <div class="art-kpi"><div class="art-kpi-l">💰 Ventes (quantité)</div><div class="art-kpi-v sales" id="arVendu">—</div></div>
       </div>
       <button class="use-art-btn" onclick="useArticle()">✅ Utiliser cet article dans le transfert</button>
+    </div>
+  </div>
+
+  <!-- MULTI-SELECT BAR -->
+  <div id="searchSelBar" style="display:none;align-items:center;justify-content:space-between;gap:10px;
+    margin-top:8px;padding:10px 14px;background:#eef2ff;border:2px solid var(--accent);border-radius:10px">
+    <span id="searchSelCount" style="font-size:12px;font-weight:800;color:var(--accent)">0 sélectionnée(s)</span>
+    <div style="display:flex;gap:8px">
+      <button type="button" onclick="clearSearchSelection()" style="background:#fff;color:var(--muted);
+        border:1.5px solid var(--border);border-radius:7px;padding:7px 12px;font-size:11.5px;font-weight:700;cursor:pointer">Annuler</button>
+      <button type="button" onclick="transferSearchSelection()" style="background:var(--accent);color:#fff;
+        border:none;border-radius:7px;padding:7px 14px;font-size:11.5px;font-weight:700;cursor:pointer">🚚 Transférer la sélection</button>
     </div>
   </div>
 
@@ -388,7 +415,10 @@ tbody tr.rejected td{opacity:.45}
         <input type="text" id="fArticle" placeholder="Désignation de l'article..." autocomplete="off">
       </div>
       <div class="fg">
-        <label>Quantité</label>
+        <label style="display:flex;align-items:center;justify-content:space-between">
+          Quantité
+          <span id="stockDispoLabel" style="display:none;font-size:11px;font-weight:700;color:var(--green);background:var(--hover);padding:2px 8px;border-radius:12px;border:1px solid var(--green)">📦 Stock : <span id="stockDispoVal">—</span></span>
+        </label>
         <input type="number" id="fQty" min="0.01" step="0.01" placeholder="0">
       </div>
       <div class="fg">
@@ -410,18 +440,22 @@ tbody tr.rejected td{opacity:.45}
   <!-- TABLE -->
   <div class="tcard">
     <div id="saveBar">💾 Sauvegarde automatique</div>
+    <div id="syncStatus" style="font-size:12px;padding:4px 16px;color:var(--muted,#888)">🟡 Connexion...</div>
     <div class="thead">
       <h2>📋 Registre des transferts</h2>
       <div class="tactions">
         <input type="file" id="impFile" accept=".xlsx,.xls,.csv" onchange="doImport(event)">
         <input type="file" id="impJson" accept=".json" onchange="doImportJson(event)">
         <input type="file" id="impStock" accept=".xlsx,.xls,.csv" onchange="doImportStock(event)">
+        <input type="file" id="impFullBackup" accept=".json" onchange="doFullRestore(event)">
         <button class="btn-a ba-blue" onclick="document.getElementById('impFile').click()">⬆ Excel</button>
         <button class="btn-a ba-blue" onclick="document.getElementById('impJson').click()">⬆ JSON</button>
         <button class="btn-a ba-blue" onclick="openManualModal()">✏️ Manuel</button>
         <button class="btn-a ba-green" onclick="doExport()">⬇ Excel</button>
         <button class="btn-a ba-green" onclick="doExportJson()">⬇ JSON</button>
         <button class="btn-a ba-orange" onclick="document.getElementById('impStock').click()">📦 Importer stock</button>
+        <button class="btn-a ba-green" onclick="doFullBackup()" title="Télécharge une sauvegarde JSON complète (transferts + audit + catalogue)">💾 Sauvegarde complète</button>
+        <button class="btn-a ba-orange" onclick="document.getElementById('impFullBackup').click()" title="Restaure une sauvegarde complète (remplace tout)">📂 Restaurer</button>
         <button class="btn-a ba-red" onclick="clearAll()">🗑 Effacer</button>
       </div>
     </div>
@@ -462,15 +496,15 @@ tbody tr.rejected td{opacity:.45}
           oninput="onInvSearch(this.value)" onkeydown="onInvSearchKey(event)"
           autocomplete="off"
           style="width:100%;padding:9px 12px;border:1.5px solid var(--border);
-          border-radius:8px;font-size:13px;font-family:var(--f);background:var(--surface2);color:var(--text)">
-        <div id="invSuggestList" style="position:absolute;top:100%;right:0;left:0;background:var(--surface2);
+          border-radius:8px;font-size:13px;font-family:var(--f);background:#f0f4f8;color:var(--text)">
+        <div id="invSuggestList" style="position:absolute;top:100%;right:0;left:0;background:#f0f4f8;
           border:1.5px solid var(--accent);border-radius:9px;
           box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:500;
           max-height:260px;overflow-y:auto;display:none;min-width:300px"></div>
       </div>
       <span class="search-hint">Résultats en temps réel — stock local</span>
     </div>
-    <div id="invArtResult" style="display:none;background:var(--surface2);border:1.5px solid var(--accent);
+    <div id="invArtResult" style="display:none;background:#f0f4f8;border:1.5px solid var(--accent);
       border-radius:10px;padding:13px 16px;margin-top:10px;box-shadow:0 0 16px rgba(88,166,255,.12)">
       <div class="art-code" id="invArCode"></div>
       <div class="art-name" id="invArName"></div>
@@ -572,21 +606,29 @@ tbody tr.rejected td{opacity:.45}
       <div style="display:flex;gap:8px;align-items:center">
         <input id="catSearch" type="text" placeholder="🔍 Rechercher..." oninput="filterCatalog(this.value)"
           style="padding:5px 10px;border:1.5px solid var(--border);border-radius:7px;
-          font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);width:160px">
+          font-size:12px;font-family:var(--f);background:#ffffff;color:#1e293b;width:160px">
+        <button onclick="filterDisponible()" id="btnDisponible" style="padding:5px 10px;background:#16a34a;color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer">📦 Disponible</button>
         <button class="btn-a ba-red" onclick="closeCatalogModal()" style="padding:4px 10px">✕</button>
       </div>
     </div>
+
+    <div id="catSelBar" style="display:none;margin-bottom:8px;padding:8px 14px;background:#1e40af;border-radius:9px;align-items:center;gap:10px">
+      <span style="color:#fff;font-weight:700;font-size:13px" id="catSelCount"></span>
+      <button onclick="transferSelected()" style="margin-left:auto;background:#fff;color:#1e40af;border:none;border-radius:7px;padding:5px 14px;font-weight:900;font-size:12px;cursor:pointer">🚚 Transférer</button>
+    </div>
+
     <div style="font-size:11px;color:var(--muted);margin-bottom:10px" id="catStats"></div>
     <div style="overflow:auto;flex:1;border-radius:8px;border:1px solid var(--border)">
       <table style="width:100%;border-collapse:collapse;font-size:12px;table-layout:auto">
         <thead>
-          <tr style="background:var(--surface2);position:sticky;top:0">
-            <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:10px;border-bottom:1px solid var(--border)">#</th>
-            <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:10px;border-bottom:1px solid var(--border)">Code</th>
+          <tr style="background:#f0f4f8;position:sticky;top:0">
+            <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:10px;border-bottom:1px solid var(--border)"><input type="checkbox" id="selectAllCat" onclick="toggleSelectAll(this)" style="cursor:pointer;width:15px;height:15px"></th>
+            <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:10px;border-bottom:1px solid var(--border);display:none">#</th>
+            
             <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:10px;border-bottom:1px solid var(--border);min-width:200px">Désignation</th>
             <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:10px;border-bottom:1px solid var(--border)">Stock</th>
-            <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:10px;border-bottom:1px solid var(--border)">Ventes</th>
-            <th style="padding:8px 10px;text-align:left;color:var(--muted);font-size:10px;border-bottom:1px solid var(--border)">Action</th>
+            
+            
           </tr>
         </thead>
         <tbody id="catTableBody"></tbody>
@@ -594,6 +636,46 @@ tbody tr.rejected td{opacity:.45}
     </div>
   </div>
 </div>
+
+<!-- BULK TRANSFER MODAL -->
+<div class="modal" id="bulkModal">
+  <div class="mbox" style="max-width:560px;width:95%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden">
+    <div class="mtitle" style="margin-bottom:10px">🚚 Transfert groupé — <span id="bulkCount"></span></div>
+
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <div class="fg" style="flex:1">
+        <label>Direction</label>
+        <div class="dir-row">
+          <button type="button" class="dir-btn sel m2d" id="bBulkM2D" onclick="selBulkDir('m2d')">🏪→🏭<br><small>Mag→Dépôt</small></button>
+          <button type="button" class="dir-btn d2m" id="bBulkD2M" onclick="selBulkDir('d2m')">🏭→🏪<br><small>Dépôt→Mag</small></button>
+        </div>
+      </div>
+      <div class="fg" style="width:110px">
+        <label>Heure</label>
+        <input type="time" id="bulkTime">
+      </div>
+    </div>
+
+    <div style="overflow:auto;flex:1;border-radius:8px;border:1px solid var(--border);margin-bottom:12px">
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead>
+          <tr style="background:#f0f4f8;position:sticky;top:0">
+            <th style="padding:7px 10px;text-align:left;color:var(--muted);font-size:10px;border-bottom:1px solid var(--border)">Article</th>
+            <th style="padding:7px 10px;text-align:left;color:var(--muted);font-size:10px;border-bottom:1px solid var(--border);width:90px">Stock</th>
+            <th style="padding:7px 10px;text-align:left;color:var(--muted);font-size:10px;border-bottom:1px solid var(--border);width:110px">Quantité</th>
+            <th style="padding:7px 10px;text-align:left;color:var(--muted);font-size:10px;border-bottom:1px solid var(--border);width:90px">Unité</th>
+          </tr>
+        </thead>
+        <tbody id="bulkTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="macts">
+      <button class="btn-a ba-red" onclick="closeBulkModal()">Annuler</button>
+      <button class="btn-a ba-green" onclick="confirmBulkTransfer()">✅ Enregistrer tout</button>
+    </div>
+  </div>
+</div></div>
 
 <div id="toast"></div>
 
@@ -648,6 +730,7 @@ let stockIdb  = null;
 let stockData = null;
 let sgIndex   = -1;
 let selArt    = null; // currently selected article from search
+let catSelectedCodes = new Set(); // persists checked items across catalog search/filter
 
 // ── INIT ──
 document.addEventListener('DOMContentLoaded', async () => {
@@ -657,11 +740,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('fTime').value = p2(n.getHours())+':'+p2(n.getMinutes());
   selDir('m2d');
   document.getElementById('userLabel').textContent = '👤 ' + user;
-  // Load from IndexedDB (defined in patch)
+  // Charger d'abord les données locales (IndexedDB) pour un affichage instantané hors-ligne
   await loadIDB();
-  loadCatalog();
+  await loadCatalog();
   render();
   await checkStock();
+  // Initialiser Firebase puis activer la synchronisation temps réel
+  initFirebase();
+  watchConnection();
+  watchRemoteData();
 });
 
 const p2 = n => String(n).padStart(2,'0');
@@ -800,14 +887,49 @@ function onSearch(val){
 
   sl.innerHTML = res.map((a,i) => {
     const low = a.qte < 3;
+    const checked = catSelectedCodes.has(a.code);
     return `<div class="sg-item" data-i="${i}" data-code="${a.code}" onclick="pickArt('${a.code.replace(/'/g,"\\'")}')">
-      <span class="sg-code">${a.code}</span>
+      <input type="checkbox" class="sg-check" ${checked?'checked':''} onclick="event.stopPropagation()" onchange="toggleSearchSel(this,'${a.code.replace(/'/g,"\\'")}')">
       <span class="sg-name">${a.designation}</span>
-      <span class="sg-qty ${low?'sg-low':''}">📦 ${a.qte}</span>
+      <span class="sg-qty ${low?'sg-low':''}">📦 ${Number(a.qte).toFixed(2).replace(/\.?0+$/,'')}</span>
     </div>`;
   }).join('');
   sl.classList.add('open');
   sl._results = res;
+}
+
+// ── MULTI-SELECT FROM SEARCH ──
+function toggleSearchSel(cb, code){
+  if(cb.checked) catSelectedCodes.add(code);
+  else catSelectedCodes.delete(code);
+  updateSearchSelBar();
+}
+function updateSearchSelBar(){
+  const bar = document.getElementById('searchSelBar');
+  if(!bar) return;
+  if(catSelectedCodes.size > 0){
+    document.getElementById('searchSelCount').textContent = catSelectedCodes.size + ' sélectionnée(s)';
+    bar.style.display = 'flex';
+  } else {
+    bar.style.display = 'none';
+  }
+}
+function clearSearchSelection(){
+  catSelectedCodes.clear();
+  updateSearchSelBar();
+  document.querySelectorAll('#suggestList .sg-check').forEach(cb => cb.checked = false);
+}
+function transferSearchSelection(){
+  if(!catSelectedCodes.size){ showToast('⚠️ Aucune sélection'); return; }
+  const arts = getArts();
+  bulkItems = Array.from(catSelectedCodes).map(code => {
+    const a = arts.find(x => x.code === code);
+    return a || {code, designation: code, qte: 0, unit: 'Pièce'};
+  });
+  catSelectedCodes.clear();
+  updateSearchSelBar();
+  document.getElementById('suggestList').classList.remove('open');
+  openBulkModal();
 }
 
 function onSearchKey(e){
@@ -836,6 +958,7 @@ function pickArt(code){
   const a = arts.find(x => x.code === code);
   if(!a) return;
   selArt = a;
+  updateDispoBanner();
 
   document.getElementById('suggestList').classList.remove('open');
   document.getElementById('searchInput').value = a.designation;
@@ -858,6 +981,15 @@ function useArticle(){
   const badge = document.getElementById('selectedArticleBadge');
   document.getElementById('badgeText').textContent = `${selArt.designation} | Stock : ${selArt.qte}`;
   badge.classList.add('show');
+  const lbl = document.getElementById('stockDispoLabel');
+  const val = document.getElementById('stockDispoVal');
+  if(lbl && val){
+    val.textContent = selArt.qte + (selArt.unite ? ' ' + selArt.unite : '');
+    lbl.style.display = 'inline-flex';
+    lbl.style.color = selArt.qte <= 0 ? 'var(--red)' : 'var(--green)';
+    lbl.style.borderColor = selArt.qte <= 0 ? 'var(--red)' : 'var(--green)';
+  }
+  updateDispoBanner();
   document.getElementById('fQty').focus();
 }
 
@@ -865,6 +997,8 @@ function clearArticle(){
   selArt = null;
   document.getElementById('selectedArticleBadge').classList.remove('show');
   document.getElementById('fArticle').value = '';
+  const lbl = document.getElementById('stockDispoLabel');
+  if(lbl) lbl.style.display = 'none';
 }
 
 // ── TR NUMBER ──
@@ -926,7 +1060,7 @@ async function addTransfer(){
     approvedBy   : null,
     approvedAt   : null,
     stockAfter   : r.art ? r.art.qte : null,
-    qteRec       : null,
+    qteRec       : qty,
     diffRsn      : '',
     flag         : false,
     forTransfer  : false
@@ -1007,8 +1141,8 @@ function render(){
   };
 
   let h = `<table><thead><tr>
-    <th>N° TR</th><th>Date</th><th>Heure</th><th>Direction</th>
-    <th>Article</th><th>Code</th><th>Quantité</th><th>Stock↓</th>
+    <th>Date</th><th>Heure</th><th>Direction</th>
+    <th>Article</th><th>Quantité</th>
     <th>Statut</th><th>Par</th><th>Écart</th>
     <th title="Pour transfert">🚚</th><th title="À récupérer">🔴</th><th>Action</th>
   </tr></thead><tbody>`;
@@ -1025,14 +1159,11 @@ function render(){
          <button class="bsm br2"  onclick="reject(${t.id})">❌</button>`
       : '';
     h += `<tr class="${t.flag?'flagged':''}${t.status==='rejected'?' rejected':''}">
-      <td class="tr-n">${t.trNum||'—'}</td>
       <td class="mu">${t.date||''}</td>
       <td class="mono">${t.time}</td>
       <td>${tag}</td>
       <td class="art-n">${t.article}</td>
-      <td class="mu" style="font-family:monospace">${t.code||'—'}</td>
       <td><b>${Number(t.qty).toFixed(2)}</b> <span class="mu">${t.unit}</span></td>
-      <td class="s-after">${t.stockAfter!=null?Number(t.stockAfter).toFixed(2):'—'}</td>
       <td>${sbadge[t.status]||''}</td>
       <td class="mu">${t.by||'—'}</td>
       <td>
@@ -1370,6 +1501,87 @@ document.addEventListener('click', e=>{
 </script>
 <script>
 
+// ══════════════════════════════════════
+//  FIREBASE — Synchronisation temps réel
+// ══════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyBUn4PJKxLJvtL2uvYhcDKLOEbDUSJ0ipw",
+  authDomain: "craft-tools-49037.firebaseapp.com",
+  databaseURL: "https://craft-tools-49037-default-rtdb.firebaseio.com",
+  projectId: "craft-tools-49037",
+  storageBucket: "craft-tools-49037.firebasestorage.app",
+  messagingSenderId: "1073773799288",
+  appId: "1:1073773799288:web:68d66b00b189e212b80a8d"
+};
+
+let fbApp = null;
+let fbDb  = null;
+let fbReady = false;
+let fbSyncing = false; // évite les boucles d'écriture pendant la réception d'une mise à jour distante
+
+function initFirebase(){
+  try {
+    fbApp = firebase.initializeApp(firebaseConfig);
+    fbDb  = firebase.database();
+    fbReady = true;
+    setSyncStatus('connecting');
+  } catch(e){
+    console.error('Firebase init error:', e);
+    fbReady = false;
+    setSyncStatus('offline');
+  }
+}
+
+function setSyncStatus(state){
+  const el = document.getElementById('syncStatus');
+  if(!el) return;
+  if(state==='connecting') el.innerHTML = '🟡 Connexion...';
+  else if(state==='online')  el.innerHTML = '🟢 Synchronisé en temps réel';
+  else if(state==='offline') el.innerHTML = '🔴 Hors ligne (local uniquement)';
+  else if(state==='syncing') el.innerHTML = '🔄 Synchronisation...';
+}
+
+// Écoute les changements de connexion Firebase
+function watchConnection(){
+  if(!fbDb) return;
+  fbDb.ref('.info/connected').on('value', snap => {
+    setSyncStatus(snap.val() === true ? 'online' : 'offline');
+  });
+}
+
+// Écoute en temps réel les changements distants (transferts + audit + catalogue)
+function watchRemoteData(){
+  if(!fbDb) return;
+  fbDb.ref('shared').on('value', async snap => {
+    const remote = snap.val();
+    if(!remote) return; // rien sur le serveur pour l'instant
+    fbSyncing = true;
+    transfers = Array.isArray(remote.transfers) ? remote.transfers : [];
+    audit     = Array.isArray(remote.audit) ? remote.audit : [];
+    catalog   = Array.isArray(remote.catalog) ? remote.catalog : [];
+    transfers.sort((a,b) => b.id - a.id);
+    // Mise à jour locale silencieuse (IndexedDB) pour usage hors-ligne
+    await saveIDBLocalOnly();
+    await saveCatalogLocalOnly();
+    render();
+    updateStats();
+    fbSyncing = false;
+  });
+}
+
+// Pousse l'état complet vers Firebase (écrase la version distante avec l'état local)
+function pushToFirebase(){
+  if(!fbDb || !fbReady || fbSyncing) return;
+  fbDb.ref('shared').set({
+    transfers, audit, catalog,
+    updatedAt: new Date().toISOString(),
+    updatedBy: user
+  }).catch(e => console.error('Push Firebase error:', e));
+}
+
+</script>
+<script>
+
 
 // ══════════════════════════════════════
 //  PATCH v4 — IndexedDB + JSON + Manual
@@ -1396,7 +1608,8 @@ async function openTrDB(){
   });
 }
 
-async function saveIDB(){
+// Sauvegarde locale uniquement (IndexedDB) — utilisée aussi en réception de données distantes
+async function saveIDBLocalOnly(){
   const db = await openTrDB();
   if(!db){ fallbackSave(); return; }
   try {
@@ -1414,6 +1627,12 @@ async function saveIDB(){
     await txDone(tx2);
     flashSave();
   } catch(e){ fallbackSave(); }
+}
+
+// Sauvegarde complète : local (IndexedDB, hors-ligne) + push temps réel vers Firebase
+async function saveIDB(){
+  await saveIDBLocalOnly();
+  pushToFirebase();
 }
 
 async function loadIDB(){
@@ -1475,7 +1694,7 @@ function fallbackLoad(){
 function save(){ saveIDB(); }
 function load(){ /* handled by async init below */ }
 
-// ── JSON EXPORT ──
+// ── JSON EXPORT (transferts + audit + catalogue — fusion à l'import) ──
 function doExportJson(){
   if(!transfers.length){ showToast('Aucune donnée'); return; }
   const backup = {
@@ -1484,7 +1703,8 @@ function doExportJson(){
     exportedBy: user,
     count     : transfers.length,
     transfers,
-    audit     : audit.slice(0,200)
+    audit     : audit.slice(0,200),
+    catalog
   };
   const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
   const a    = document.createElement('a');
@@ -1494,13 +1714,13 @@ function doExportJson(){
   showToast('⬇ Sauvegarde JSON téléchargée');
 }
 
-// ── JSON IMPORT ──
+// ── JSON IMPORT (fusion : ajoute sans écraser, ignore les doublons) ──
 function doImportJson(e){
   const file = e.target.files[0];
   if(!file){ return; }
   e.target.value = '';
   const reader = new FileReader();
-  reader.onload = ev => {
+  reader.onload = async ev => {
     try {
       const data = JSON.parse(ev.target.result);
       if(!data.transfers || !Array.isArray(data.transfers))
@@ -1519,8 +1739,22 @@ function doImportJson(e){
         imp++;
       });
       transfers.sort((a,b) => b.id - a.id);
-      save(); render();
-      showToast(`✅ ${imp} transfert(s) importé(s)`+(dup?` (${dup} doublon(s) ignoré(s))`:''));
+
+      // Fusion du catalogue si présent dans le fichier (par nom, sans doublons)
+      let catImp = 0;
+      if(Array.isArray(data.catalog) && data.catalog.length){
+        const existingNames = new Set(catalog.map(c => (c.name||'').toLowerCase()));
+        data.catalog.forEach(c => {
+          if(!c.name || existingNames.has(c.name.toLowerCase())) return;
+          catalog.push(c);
+          catImp++;
+        });
+      }
+
+      save();
+      if(catImp) await saveCatalog();
+      render();
+      showToast(`✅ ${imp} transfert(s) importé(s)`+(dup?` (${dup} doublon(s) ignoré(s))`:'')+(catImp?` | +${catImp} article(s) catalogue`:''));
     } catch(err){
       showToast('⚠️ Fichier JSON invalide');
       console.error(err);
@@ -1529,6 +1763,66 @@ function doImportJson(e){
   reader.onerror = () => showToast('⚠️ Échec de lecture du fichier');
   reader.readAsText(file, 'UTF-8');
 }
+
+// ══════════════════════════════════════
+//  SAUVEGARDE COMPLÈTE (remplacement total)
+//  Inclut : transferts + audit + catalogue
+// ══════════════════════════════════════
+function doFullBackup(){
+  const backup = {
+    app       : 'CRAFT_TOOLS_Transferts',
+    version   : 'full_v1',
+    exportedAt: new Date().toISOString(),
+    exportedBy: user,
+    transfers,
+    audit,
+    catalog
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json;charset=utf-8'});
+  const a    = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href     = URL.createObjectURL(blob);
+  a.download = `CRAFT_TOOLS_Transferts_NSauvegarde_Complete_${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast('💾 Sauvegarde complète téléchargée');
+}
+
+async function doFullRestore(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      const trArr  = Array.isArray(data.transfers) ? data.transfers : null;
+      const auArr  = Array.isArray(data.audit) ? data.audit : [];
+      const catArr = Array.isArray(data.catalog) ? data.catalog : [];
+      if(!trArr) throw new Error('Format invalide — champ "transfers" manquant');
+
+      const ok = confirm(`⚠️ Ceci va REMPLACER toutes les données actuelles par :\n• ${trArr.length} transfert(s)\n• ${auArr.length} entrée(s) d'audit\n• ${catArr.length} article(s) catalogue\n\nContinuer ?`);
+      if(!ok){ e.target.value=''; return; }
+
+      transfers = trArr;
+      audit     = auArr;
+      catalog   = catArr;
+      transfers.sort((a,b) => b.id - a.id);
+
+      save();
+      await saveCatalog();
+      render();
+      showToast('✅ Sauvegarde complète restaurée');
+    } catch(err){
+      console.error(err);
+      alert('⚠️ Fichier de sauvegarde invalide ou corrompu.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
 
 // ── MANUAL IMPORT MODAL ──
 function openManualModal(){
@@ -1567,7 +1861,7 @@ function saveManual(){
     iso       : dt ? new Date(dt+'T'+(tm||'00:00')).toISOString() : new Date().toISOString(),
     by        : user,
     status    : 'approved',
-    stockAfter: null, qteRec: null, diffRsn: '', flag: false
+    stockAfter: null, qteRec: qty, diffRsn: '', flag: false
   };
 
   transfers.unshift(entry);
@@ -1586,18 +1880,90 @@ const _origPickArt = pickArt;
 
 // ══════════════════════════════════════
 //  CATALOG IMPORT (name + qty from Excel)
+//  Stockage professionnel — IndexedDB avec repli localStorage
 // ══════════════════════════════════════
 
-function loadCatalog(){
-  try {
-    const d = localStorage.getItem(CATALOG_KEY);
-    if(d){ catalog = JSON.parse(d); }
-  } catch(e){ catalog = []; }
+const CAT_DB_NAME = 'ct_catalog_db';
+const CAT_DB_VER  = 1;
+let   catIdb       = null;
+
+async function openCatDB(){
+  if(catIdb) return catIdb;
+  return new Promise(res => {
+    const req = indexedDB.open(CAT_DB_NAME, CAT_DB_VER);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if(!db.objectStoreNames.contains('catalog'))
+        db.createObjectStore('catalog', {keyPath:'key'});
+    };
+    req.onsuccess = e => { catIdb = e.target.result; res(catIdb); };
+    req.onerror   = ()  => res(null);
+  });
 }
 
-function saveCatalog(){
-  try { localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog)); }
-  catch(e){ showToast('⚠️ Échec sauvegarde catalogue'); }
+async function loadCatalog(){
+  try {
+    const db = await openCatDB();
+    if(db){
+      const rec = await new Promise(res => {
+        try {
+          const tx  = db.transaction(['catalog'],'readonly');
+          const req = tx.objectStore('catalog').get('data');
+          req.onsuccess = () => res(req.result || null);
+          req.onerror   = () => res(null);
+        } catch(e){ res(null); }
+      });
+      if(rec && Array.isArray(rec.value) && rec.value.length){
+        catalog = rec.value;
+        return;
+      }
+    }
+    // Pas de données dans IndexedDB — vérifier l'ancien localStorage et migrer
+    const d = localStorage.getItem(CATALOG_KEY);
+    if(d){
+      const parsed = JSON.parse(d);
+      if(Array.isArray(parsed) && parsed.length){
+        catalog = parsed;
+        await saveCatalog(); // migration immédiate vers IndexedDB
+      }
+    }
+  } catch(e){
+    // Dernier recours : localStorage
+    try {
+      const d = localStorage.getItem(CATALOG_KEY);
+      if(d) catalog = JSON.parse(d) || [];
+    } catch(e2){ catalog = []; }
+  }
+}
+
+// Sauvegarde locale uniquement (IndexedDB) — utilisée aussi en réception de données distantes
+async function saveCatalogLocalOnly(){
+  flashSave();
+  try {
+    const db = await openCatDB();
+    if(db){
+      await new Promise(res => {
+        try {
+          const tx = db.transaction(['catalog'],'readwrite');
+          tx.objectStore('catalog').put({key:'data', value:catalog, savedAt:new Date().toISOString()});
+          tx.oncomplete = () => res(true);
+          tx.onerror    = () => res(false);
+        } catch(e){ res(false); }
+      });
+    }
+    // Copie de secours légère en localStorage (repli)
+    try { localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog)); } catch(e){}
+  } catch(e){
+    try {
+      localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog));
+    } catch(e2){ showToast('⚠️ Échec sauvegarde catalogue'); }
+  }
+}
+
+// Sauvegarde complète : local (IndexedDB, hors-ligne) + push temps réel vers Firebase
+async function saveCatalog(){
+  await saveCatalogLocalOnly();
+  pushToFirebase();
 }
 
 function doImportStock(e){
@@ -1692,28 +2058,54 @@ function processCatalogRows(rows){
 //  CATALOG VIEWER MODAL
 // ══════════════════════════════════════
 
-function openCatalogModal(){
-  const arts = getArts();
-  if(!arts.length){
-    showToast('⚠️ Aucun stock — importez un catalogue Excel d\'abord');
-    return;
-  }
-  document.getElementById('catSearch').value = '';
-  renderCatalogTable(arts);
-  document.getElementById('catalogModal').classList.add('open');
-}
+
 
 function closeCatalogModal(){
   document.getElementById('catalogModal').classList.remove('open');
 }
 
+function openCatalogModalFiltered(){
+  const arts = getArts();
+  if(!arts.length){ showToast('⚠️ Aucun stock'); return; }
+  document.getElementById('catSearch').value = '';
+  catDisponibleOnly = true;
+  const btn = document.getElementById('btnDisponible');
+  if(btn) btn.style.outline = '2px solid #15803d';
+  const disponible = arts.filter(a => (a.qte||0) > 0);
+  renderCatalogTable(disponible);
+  document.getElementById('catalogModal').classList.add('open');
+}
+
+function openCatalogModal(){
+  const arts = getArts();
+  if(!arts.length){ showToast('⚠️ Aucun stock — importez un catalogue Excel d\'abord'); return; }
+  document.getElementById('catSearch').value = '';
+  catDisponibleOnly = false;
+  const btn = document.getElementById('btnDisponible');
+  if(btn) btn.style.outline = 'none';
+  const b = document.getElementById('catQteBanner');
+  if(b) b.style.display = 'none';
+  renderCatalogTable(arts);
+  document.getElementById('catalogModal').classList.add('open');
+}
+
+let catDisponibleOnly = false;
+
+function filterDisponible(){
+  catDisponibleOnly = !catDisponibleOnly;
+  const btn = document.getElementById('btnDisponible');
+  if(btn) btn.style.outline = catDisponibleOnly ? '2px solid #15803d' : 'none';
+  filterCatalog(document.getElementById('catSearch').value);
+}
+
 function filterCatalog(q){
   const arts = getArts();
-  const filtered = q.trim()
+  let filtered = q.trim()
     ? arts.filter(a =>
         a.designation.toLowerCase().includes(q.toLowerCase()) ||
         (a.code||'').toLowerCase().includes(q.toLowerCase()))
     : arts;
+  if(catDisponibleOnly) filtered = filtered.filter(a => (a.qte||0) > 0);
   renderCatalogTable(filtered);
 }
 
@@ -1736,31 +2128,43 @@ function renderCatalogTable(arts){
   body.innerHTML = arts.map((a, i) => {
     const low = a.qte < 3;
     const qteColor = low ? 'var(--red)' : a.qte < 10 ? 'var(--accent2)' : 'var(--green)';
-    return `<tr style="border-bottom:1px solid var(--border2);transition:background .1s"
-      onmouseover="this.style.background='var(--hover)'" onmouseout="this.style.background=''">
-      <td style="padding:7px 10px;color:var(--muted);font-size:10px">${i+1}</td>
-      <td style="padding:7px 10px;font-family:monospace;font-size:10px;color:var(--muted)">${a.code||'—'}</td>
+    const isChecked = catSelectedCodes.has(a.code);
+    return `<tr style="border-bottom:1px solid var(--border2);transition:background .1s;cursor:pointer" id="catrow-${i}"
+      data-code="${(a.code||'').replace(/"/g,'&quot;')}" data-name="${a.designation.replace(/"/g,'&quot;')}" data-qte="${a.qte}"
+      onclick="showDisponibleFromRow(this)"
+      onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background=isChecked?'#eff6ff':''">
+      <td style="padding:7px 10px">
+        <input type="checkbox" class="cat-check" data-code="${a.code}" data-name="${a.designation}" data-qte="${a.qte}"
+          ${isChecked ? 'checked' : ''}
+          onclick="event.stopPropagation();toggleCatRow(this,${i})" style="cursor:pointer;width:15px;height:15px">
+      </td>
+      <td style="padding:3px 5px;color:var(--muted);font-size:10px;display:none">${i+1}</td>
+      
       <td style="padding:7px 10px;min-width:200px;max-width:320px"><div style="font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;word-break:break-word" title="${a.designation}">${a.designation}</div></td>
       <td style="padding:7px 10px;font-weight:800;color:${qteColor}">${Number(a.qte).toFixed(2)} ${low?'⚠️':''}</td>
-      <td style="padding:7px 10px;color:var(--accent2);font-weight:600">${Number(a.qte_vendue||0).toFixed(2)}</td>
-      <td style="padding:7px 10px">
-        <button class="bsm ba-blue" style="font-size:10px;padding:2px 8px"
-          onclick="pickFromCatalog('${(a.code||'').replace(/'/g,"\'")}','${a.designation.replace(/'/g,"\'")}')">
-          ✅ اختيار
-        </button>
-      </td>
+      
     </tr>`;
   }).join('');
+  updateCatSelBar();
 }
 
 function pickFromCatalog(code, name){
-  // Fill form
-  document.getElementById('fArticle').value = name;
   // Set selArt
   const arts = getArts();
   selArt = arts.find(a => a.code === code && a.designation === name)
         || arts.find(a => a.designation === name)
         || {code, designation:name, qte:0, qte_vendue:0};
+
+  // عرض خانة الكمية المتاحة تحت البحث
+  const banner = document.getElementById('catQteBanner');
+  if(banner){
+    document.getElementById('catQteName').textContent = name;
+    const qte = selArt.qte || 0;
+    const qteEl = document.getElementById('catQteVal');
+    qteEl.textContent = Number(qte).toLocaleString('fr-DZ');
+    qteEl.style.color = qte <= 0 ? '#dc2626' : qte < 3 ? '#d97706' : '#16a34a';
+    banner.style.display = 'flex';
+  }
 
   // Show badge
   const badge = document.getElementById('selectedArticleBadge');
@@ -1792,7 +2196,6 @@ function onInvSearch(q){
   list.innerHTML = hits.map(a => {
     const low = a.qte < 3;
     return `<div class="sg-item" data-code="${a.code}" onclick="pickInvArt('${(a.code||'').replace(/'/g,"\'")}')">
-      <span class="sg-code">${a.code||'—'}</span>
       <span class="sg-name">${a.designation}</span>
       <span class="sg-qty${low?' sg-low':''}">${Number(a.qte).toFixed(2)}${low?' ⚠️':''}</span>
     </div>`;
@@ -1827,10 +2230,209 @@ function pickInvArt(code){
   if(low) showToast('⚠️ Stock faible — ' + Number(a.qte).toFixed(2) + ' unité(s) restante(s)');
 }
 
+function toggleSelectAll(cb){
+  document.querySelectorAll('.cat-check').forEach(c => {
+    c.checked = cb.checked;
+    const row = c.closest('tr');
+    if(row) row.style.background = cb.checked ? '#eff6ff' : '';
+  });
+  updateCatSelBar();
+}
+
+function toggleCatRow(cb, i){
+  const row = document.getElementById('catrow-'+i);
+  if(row) row.style.background = cb.checked ? '#eff6ff' : '';
+  const code = cb.dataset.code;
+  if(cb.checked) catSelectedCodes.add(code);
+  else catSelectedCodes.delete(code);
+  updateCatSelBar();
+  // Sync the "Qté dispo" banner with the actual selection
+  if(catSelectedCodes.size === 1){
+    showDisponible(cb.dataset.code, cb.dataset.name, parseFloat(cb.dataset.qte)||0);
+  } else if(catSelectedCodes.size > 1){
+    const banner = document.getElementById('catQteBanner');
+    if(banner){
+      document.getElementById('catQteName').textContent = catSelectedCodes.size + ' articles sélectionnés';
+      const qteEl = document.getElementById('catQteVal');
+      qteEl.textContent = '—';
+      qteEl.style.color = '#1e40af';
+      banner.style.display = 'flex';
+    }
+  } else {
+    const banner = document.getElementById('catQteBanner');
+    if(banner) banner.style.display = 'none';
+  }
+}
+
+function updateCatSelBar(){
+  const bar = document.getElementById('catSelBar');
+  if(!bar) return;
+  if(catSelectedCodes.size > 0){
+    document.getElementById('catSelCount').textContent = catSelectedCodes.size + ' sélectionnée(s)';
+    bar.style.display = 'flex';
+  } else {
+    bar.style.display = 'none';
+  }
+}
+
+let bulkItems = [];
+let bulkDir = 'm2d';
+
+function transferSelected(){
+  if(!catSelectedCodes.size){ showToast('⚠️ Aucune sélection'); return; }
+  const arts = getArts();
+  bulkItems = Array.from(catSelectedCodes).map(code => {
+    const a = arts.find(x => x.code === code);
+    return a || {code, designation: code, qte: 0, unit: 'Pièce'};
+  });
+  catSelectedCodes.clear();
+  closeCatalogModal();
+  openBulkModal();
+}
+
+function openBulkModal(){
+  document.getElementById('bulkCount').textContent = bulkItems.length + ' article(s)';
+  bulkDir = 'm2d';
+  selBulkDir('m2d');
+  const n = new Date();
+  document.getElementById('bulkTime').value = p2(n.getHours())+':'+p2(n.getMinutes());
+
+  const unitOpts = ['Sac','Barre','Palette','Rouleau','Pièce','Kg','Litre','Mètre','Balle','Autre'];
+  document.getElementById('bulkTableBody').innerHTML = bulkItems.map((a, i) => `
+    <tr style="border-bottom:1px solid var(--border2)">
+      <td style="padding:7px 10px;font-weight:700">${a.designation}</td>
+      <td style="padding:7px 10px;color:var(--muted)">${Number(a.qte||0).toFixed(2)}</td>
+      <td style="padding:7px 10px">
+        <input type="number" id="bulkQty${i}" min="0.01" step="0.01" placeholder="0"
+          style="width:90px;padding:5px 7px;border:1.5px solid var(--border);border-radius:6px;font-size:12px">
+      </td>
+      <td style="padding:7px 10px">
+        <select id="bulkUnit${i}" style="width:100%;padding:5px 4px;border:1.5px solid var(--border);border-radius:6px;font-size:12px">
+          ${unitOpts.map(u => `<option ${u==='Pièce'?'selected':''}>${u}</option>`).join('')}
+        </select>
+      </td>
+    </tr>`).join('');
+
+  document.getElementById('bulkModal').classList.add('open');
+}
+
+function closeBulkModal(){
+  document.getElementById('bulkModal').classList.remove('open');
+}
+
+function selBulkDir(d){
+  bulkDir = d;
+  document.getElementById('bBulkM2D').classList.toggle('sel', d==='m2d');
+  document.getElementById('bBulkD2M').classList.toggle('sel', d==='d2m');
+}
+
+function confirmBulkTransfer(){
+  const time = document.getElementById('bulkTime').value || '--:--';
+  const now = new Date();
+  const rows = [];
+
+  for(let i = 0; i < bulkItems.length; i++){
+    const qty = parseFloat(document.getElementById('bulkQty'+i).value);
+    if(!qty || qty <= 0){
+      showToast(`⚠️ Saisir une quantité valide pour "${bulkItems[i].designation}"`);
+      document.getElementById('bulkQty'+i).focus();
+      return;
+    }
+    rows.push({ art: bulkItems[i], qty, unit: document.getElementById('bulkUnit'+i).value });
+  }
+
+  rows.forEach(({art, qty, unit}) => {
+    const trNum = nextTR();
+    const entry = {
+      id           : now.getTime() + Math.random(),
+      trNum,
+      dir          : bulkDir,
+      article      : art.designation, qty, unit, note: '',
+      code         : art.code || '',
+      time         : time,
+      date         : now.toLocaleDateString('fr-DZ'),
+      iso          : now.toISOString(),
+      by           : user,
+      status       : 'pending',
+      approvedBy   : null,
+      approvedAt   : null,
+      stockAfter   : art.qte != null ? art.qte : null,
+      qteRec       : qty,
+      diffRsn      : '',
+      flag         : false,
+      forTransfer  : false
+    };
+    transfers.unshift(entry);
+    addAudit(trNum, 'Créer', `${art.designation} × ${qty} ${unit}`);
+  });
+
+  save(); render();
+  closeBulkModal();
+  showToast(`✅ ${rows.length} transfert(s) enregistré(s)`);
+}
+
+function showDisponibleFromRow(tr){
+  const code = tr.dataset.code;
+  const name = tr.dataset.name;
+  const qte  = parseFloat(tr.dataset.qte) || 0;
+  showDisponible(code, name, qte);
+}
+
+function showDisponible(code, name, qte){
+  const banner = document.getElementById('catQteBanner');
+  if(!banner) return;
+  document.getElementById('catQteName').textContent = name;
+  const qteEl = document.getElementById('catQteVal');
+  qteEl.textContent = Number(qte).toLocaleString('fr-DZ');
+  qteEl.style.color = qte <= 0 ? '#dc2626' : qte < 3 ? '#d97706' : '#16a34a';
+  banner.style.display = 'flex';
+}
+
+function updateDispoBanner(){
+  const banner = document.getElementById('stockDispoBanner');
+  if(!banner) return;
+  if(selArt){
+    document.getElementById('dispoBannerName').textContent = selArt.designation;
+    const qte = selArt.qte || 0;
+    const qteEl = document.getElementById('dispoBannerQte');
+    qteEl.textContent = Number(qte).toLocaleString('fr-DZ');
+    qteEl.style.color = qte <= 0 ? '#dc2626' : qte < 3 ? '#d97706' : '#16a34a';
+    banner.style.display = 'flex';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+function fillQty(){
+  const qte = document.getElementById('arQte').textContent;
+  const val = parseFloat(qte);
+  if(!isNaN(val)){
+    document.getElementById('fQty').value = val;
+    showToast('✅ Quantité remplie : ' + val);
+    // تفعيل المقال تلقائياً إذا لم يكن محدداً
+    if(selArt) useArticle();
+  }
+}
+
 function toggleForTransfer(id, val){
   const t = transfers.find(x => x.id === id);
   if(t){ t.forTransfer = val; save(); }
 }
+
+// ── AUTO SAVE ──
+function autoSaveTick(){
+  try {
+    save();
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    const el = document.getElementById('autoSaveIndicator');
+    if(el){ el.textContent = '💾 ' + h + ':' + m + ':' + s; el.style.color='#6ee7b7'; }
+    setTimeout(() => { if(el) el.style.color='#a0c4ff'; }, 1500);
+  } catch(e){}
+}
+setInterval(autoSaveTick, 30000);
 
 </script>
 </body>
