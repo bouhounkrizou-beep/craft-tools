@@ -76,6 +76,28 @@ input.score{width:58px;text-align:center}
 .modal-bg.show{display:flex}
 .modal{background:#fff;border-radius:var(--rl);padding:20px;width:100%;max-width:560px;max-height:90vh;overflow:auto}
 .modal h3{margin-bottom:14px;color:var(--navy)}
+/* avatars */
+.who{display:flex;align-items:center;gap:9px}
+.av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--accent);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.av.lg{width:84px;height:84px;font-size:30px}
+.photo-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.filter-note{background:var(--purple-bg);color:var(--purple);padding:7px 12px;border-radius:6px;font-size:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+/* slip */
+.modal.wide{max-width:820px}
+.slip-head{display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--navy);padding-bottom:12px;margin-bottom:12px}
+.slip-head .t{flex:1}
+.slip-head h4{font-size:17px;color:var(--navy)}
+.slip-head small{color:var(--text2)}
+.slip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.slip-grid div{background:var(--bg3);border-radius:6px;padding:7px 10px;font-size:12px}
+.slip-grid b{display:block;font-size:13.5px;margin-top:2px;color:var(--navy)}
+.slip h5{font-size:13px;color:var(--navy);margin:14px 0 6px}
+.slip .sign{display:flex;justify-content:space-between;margin-top:30px;font-size:12px;color:var(--text2)}
+.slip .sign div{width:40%;border-top:1px dashed #999;padding-top:6px;text-align:center}
+body.printing-slip>*:not(#slipModal){display:none!important}
+body.printing-slip #slipModal{position:static;display:block;background:none;padding:0}
+body.printing-slip #slipModal .modal{max-width:none;max-height:none;box-shadow:none;padding:0}
 @media print{
   #topbar,#tabs,.no-print,button{display:none!important}
   main{padding:0}.card{box-shadow:none;border:1px solid #ccc}
@@ -99,6 +121,8 @@ input.score{width:58px;text-align:center}
     <span>الفترة:</span>
     <select id="selMonth"></select>
     <select id="selYear"></select>
+    <span style="margin-inline-start:8px">القسم:</span>
+    <select id="selDept"></select>
   </div>
 </div>
 
@@ -118,6 +142,10 @@ input.score{width:58px;text-align:center}
     <div class="card">
       <h2>ترتيب العمال لشهر <span id="dashPeriod"></span></h2>
       <div class="tbl-wrap" id="dashTable"></div>
+    </div>
+    <div class="card">
+      <h2>ملخص حسب القسم</h2>
+      <div class="tbl-wrap" id="deptTable"></div>
     </div>
   </section>
 
@@ -245,10 +273,17 @@ input.score{width:58px;text-align:center}
 <div class="modal-bg" id="workerModal">
   <div class="modal">
     <h3 id="wmTitle">إضافة عامل</h3>
+    <div class="photo-row">
+      <span id="wPhotoPrev"></span>
+      <div class="row">
+        <label class="btn btn-outline btn-sm">📷 اختيار صورة<input type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label>
+        <button class="btn btn-outline btn-sm" onclick="setPhoto('')">إزالة الصورة</button>
+      </div>
+    </div>
     <div class="form-grid">
       <div class="field"><label>الاسم واللقب *</label><input id="wName"></div>
       <div class="field"><label>المنصب</label><input id="wJob"></div>
-      <div class="field"><label>القسم</label><input id="wDept"></div>
+      <div class="field"><label>القسم</label><input id="wDept" list="deptList" placeholder="مثال: الإنتاج"><datalist id="deptList"></datalist></div>
       <div class="field"><label>الراتب الأساسي الشهري *</label><input type="number" id="wSalary" min="0" step="any"></div>
       <div class="field"><label>تاريخ التوظيف</label><input type="date" id="wHire"></div>
       <div class="field"><label>الحالة</label><select id="wActive"><option value="1">نشط</option><option value="0">غير نشط</option></select></div>
@@ -257,6 +292,23 @@ input.score{width:58px;text-align:center}
       <button class="btn btn-outline" onclick="closeWorker()">إلغاء</button>
       <button class="btn btn-primary" onclick="saveWorker()">حفظ</button>
     </div>
+  </div>
+</div>
+
+<!-- Individual slip modal -->
+<div class="modal-bg" id="slipModal">
+  <div class="modal wide">
+    <div class="row no-print" style="justify-content:space-between;margin-bottom:12px">
+      <div class="row">
+        <button class="btn btn-outline btn-sm" id="slipTabM" onclick="slipMode('m')">كشف الشهر</button>
+        <button class="btn btn-outline btn-sm" id="slipTabY" onclick="slipMode('y')">كشف السنة</button>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary btn-sm" onclick="printSlip()">🖨️ طباعة الكشف</button>
+        <button class="btn btn-outline btn-sm" onclick="closeSlip()">إغلاق</button>
+      </div>
+    </div>
+    <div class="slip" id="slipBody"></div>
   </div>
 </div>
 
@@ -353,52 +405,83 @@ function scoreBadge(sc){
   const l=sc>=85?'ممتاز':sc>=70?'جيد جدا':sc>=50?'مقبول':'ضعيف';
   return `<span class="badge ${c}">${pct(sc)} · ${l}</span>`;
 }
+let curDept='';
+function inDept(w){return !curDept||(w.dept||'')===curDept;}
+function depts(){return [...new Set(S.workers.map(w=>(w.dept||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));}
+function initials(n){return esc(String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join(''));}
+function avatar(w,lg){const c='av'+(lg?' lg':'');return w&&w.photo?`<img class="${c}" src="${w.photo}" alt="">`:`<span class="${c}">${initials(w&&w.name)}</span>`;}
+function who(w,sub){return `<div class="who">${avatar(w)}<div><b>${esc(w.name)}</b>${sub?`<br><small style="color:var(--text3)">${esc(sub)}</small>`:''}</div></div>`;}
+function filterNote(){return curDept?`<div class="filter-note no-print"><span>تعرض الآن عمال قسم: <b>${esc(curDept)}</b> فقط</span><button class="btn btn-outline btn-sm" onclick="setDept('')">عرض الكل</button></div>`:'';}
+function setDept(d){curDept=d;document.getElementById('selDept').value=d;renderAll();}
+function renderDeptSelect(){
+  const sel=document.getElementById('selDept'),ds=depts();
+  if(curDept&&!ds.includes(curDept))curDept='';
+  sel.innerHTML='<option value="">كل الأقسام</option>'+ds.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  sel.value=curDept;
+  document.getElementById('deptList').innerHTML=ds.map(d=>`<option value="${esc(d)}">`).join('');
+}
 function bar(sc){return `<div class="bar"><span style="width:${Math.max(0,Math.min(100,sc||0))}%"></span></div>`;}
 
 /* ───── Render ───── */
 function renderAll(){
+  if(document.getElementById('slipModal').classList.contains('show'))renderSlip();
   document.querySelectorAll('.periodLbl').forEach(e=>e.textContent=MONTHS[curM-1]+' '+curY);
   document.querySelectorAll('.yearLbl').forEach(e=>e.textContent=curY);
   document.querySelectorAll('.cur').forEach(e=>e.textContent=S.settings.currency);
   document.getElementById('brandName').textContent=(S.settings.company||'CRAFT TOOLS')+' — تقييم العمال';
-  renderDash();renderWorkers();renderEval();renderMonthly();renderAnnual();renderSettings();
+  renderDeptSelect();renderDash();renderWorkers();renderEval();renderMonthly();renderAnnual();renderSettings();
 }
 
 function renderDash(){
-  const mr=monthResults(curY,curM);
-  const act=S.workers.filter(w=>w.active!==false).length;
-  const evald=mr.rows.filter(r=>r.sc!==null);
+  const mr=monthResults(curY,curM);const rows=mr.rows.filter(r=>inDept(r.w));
+  const act=rows.length;
+  const evald=rows.filter(r=>r.sc!==null);
   const avg=evald.length?evald.reduce((a,r)=>a+r.sc,0)/evald.length:0;
-  const tb=mr.rows.reduce((a,r)=>a+r.bonus,0);
-  document.getElementById('dashPeriod').textContent=MONTHS[curM-1]+' '+curY;
+  const tb=rows.reduce((a,r)=>a+r.bonus,0),ts=rows.reduce((a,r)=>a+r.share,0);
+  document.getElementById('dashPeriod').textContent=MONTHS[curM-1]+' '+curY+(curDept?' — '+curDept:'');
   document.getElementById('dashKpis').innerHTML=`
     <div class="kpi"><div class="l">العمال النشطون</div><div class="v">${act}</div></div>
     <div class="kpi p"><div class="l">تم تقييمهم هذا الشهر</div><div class="v">${evald.length} / ${act}</div></div>
     <div class="kpi"><div class="l">معدل التقييم</div><div class="v">${evald.length?pct(avg):'—'}</div></div>
     <div class="kpi g"><div class="l">مجموع المنح الشهرية</div><div class="v">${money(tb)}</div></div>
-    <div class="kpi a"><div class="l">الأرباح الموزعة</div><div class="v">${money(mr.distributed)}</div></div>`;
-  if(!S.workers.length){document.getElementById('dashTable').innerHTML='<div class="empty">لا يوجد عمال بعد. ابدأ بإضافة العمال من تبويب «العمال»، أو حمّل بيانات تجريبية من «الإعدادات».</div>';return;}
-  document.getElementById('dashTable').innerHTML=`<table><thead><tr><th>#</th><th>العامل</th><th>المنصب</th><th>التقييم</th><th></th><th class="num">المجموع المستحق</th></tr></thead><tbody>
-  ${mr.rows.map((r,i)=>`<tr><td>${r.sc!==null?i+1:'—'}</td><td><b>${esc(r.w.name)}</b></td><td>${esc(r.w.job)}</td><td>${scoreBadge(r.sc)}</td><td>${bar(r.sc)}</td><td class="num">${money(r.total)}</td></tr>`).join('')}
+    <div class="kpi a"><div class="l">الأرباح الموزعة</div><div class="v">${money(ts)}</div></div>`;
+  if(!S.workers.length){document.getElementById('dashTable').innerHTML='<div class="empty">لا يوجد عمال بعد. ابدأ بإضافة العمال من تبويب «العمال»، أو حمّل بيانات تجريبية من «الإعدادات».</div>';document.getElementById('deptTable').innerHTML='';return;}
+  let rank=0;
+  document.getElementById('dashTable').innerHTML=filterNote()+`<table><thead><tr><th>#</th><th>العامل</th><th>القسم</th><th>التقييم</th><th></th><th class="num">المجموع المستحق</th><th></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${r.sc!==null?++rank:'—'}</td><td>${who(r.w,r.w.job)}</td><td>${esc(r.w.dept)}</td><td>${scoreBadge(r.sc)}</td><td>${bar(r.sc)}</td><td class="num">${money(r.total)}</td>
+  <td class="no-print"><button class="btn btn-outline btn-sm" onclick="openSlip('${r.w.id}','m')">📄 كشف</button></td></tr>`).join('')}
   </tbody></table>`;
+  // Department summary (always all departments)
+  const groups={};mr.rows.forEach(r=>{const d=(r.w.dept||'').trim()||'بدون قسم';(groups[d]=groups[d]||[]).push(r);});
+  const g=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],'ar'));
+  let T={n:0,b:0,s:0,sal:0};
+  document.getElementById('deptTable').innerHTML=`<table><thead><tr><th>القسم</th><th>عدد العمال</th><th>تم تقييمهم</th><th>معدل التقييم</th><th></th><th class="num">مجموع الرواتب</th><th class="num">المنح الشهرية</th><th class="num">حصص الأرباح</th><th class="num">المجموع</th></tr></thead><tbody>
+  ${g.map(([d,rs])=>{const ev=rs.filter(r=>r.sc!==null);const a=ev.length?ev.reduce((x,r)=>x+r.sc,0)/ev.length:null;
+    const b=rs.reduce((x,r)=>x+r.bonus,0),s2=rs.reduce((x,r)=>x+r.share,0),sal=rs.reduce((x,r)=>x+num(r.w.salary),0);
+    T.n+=rs.length;T.b+=b;T.s+=s2;T.sal+=sal;
+    return `<tr style="cursor:pointer" data-d="${d==='بدون قسم'?'':esc(d)}" onclick="setDept(this.dataset.d)"><td><b>${esc(d)}</b></td><td>${rs.length}</td><td>${ev.length}</td><td>${scoreBadge(a)}</td><td>${bar(a)}</td>
+    <td class="num">${money(sal)}</td><td class="num">${money(b)}</td><td class="num">${money(s2)}</td><td class="num"><b>${money(b+s2)}</b></td></tr>`;}).join('')}
+  </tbody><tfoot><tr><td>المجموع</td><td>${T.n}</td><td colspan="3"></td><td class="num">${money(T.sal)}</td><td class="num">${money(T.b)}</td><td class="num">${money(T.s)}</td><td class="num">${money(T.b+T.s)}</td></tr></tfoot></table>
+  <p class="hint" style="margin-top:8px">اضغط على أي قسم لعرض عماله فقط.</p>`;
 }
 
 function renderWorkers(){
   const el=document.getElementById('workersTable');
   if(!S.workers.length){el.innerHTML='<div class="empty">لا يوجد عمال بعد.</div>';return;}
-  el.innerHTML=`<table><thead><tr><th>الاسم</th><th>المنصب</th><th>القسم</th><th class="num">الراتب الأساسي</th><th>تاريخ التوظيف</th><th>الحالة</th><th></th></tr></thead><tbody>
-  ${S.workers.map(w=>`<tr><td><b>${esc(w.name)}</b></td><td>${esc(w.job)}</td><td>${esc(w.dept)}</td><td class="num">${money(w.salary)}</td><td>${esc(w.hire)}</td>
+  const ws=S.workers.filter(inDept);
+  el.innerHTML=filterNote()+`<table><thead><tr><th>الاسم</th><th>المنصب</th><th>القسم</th><th class="num">الراتب الأساسي</th><th>تاريخ التوظيف</th><th>الحالة</th><th></th></tr></thead><tbody>
+  ${ws.map(w=>`<tr><td>${who(w)}</td><td>${esc(w.job)}</td><td>${esc(w.dept)}</td><td class="num">${money(w.salary)}</td><td>${esc(w.hire)}</td>
   <td>${w.active!==false?'<span class="badge b-g">نشط</span>':'<span class="badge b-r">غير نشط</span>'}</td>
-  <td class="no-print"><button class="btn btn-outline btn-sm" onclick="openWorker('${w.id}')">تعديل</button> <button class="btn btn-danger btn-sm" onclick="delWorker('${w.id}')">حذف</button></td></tr>`).join('')}
+  <td class="no-print"><button class="btn btn-outline btn-sm" onclick="openSlip('${w.id}','y')">📄 كشف</button> <button class="btn btn-outline btn-sm" onclick="openWorker('${w.id}')">تعديل</button> <button class="btn btn-danger btn-sm" onclick="delWorker('${w.id}')">حذف</button></td></tr>`).join('')}
   </tbody></table>`;
 }
 
 function renderEval(){
-  const el=document.getElementById('evalTable');const ws=S.workers.filter(w=>w.active!==false);
-  if(!ws.length){el.innerHTML='<div class="empty">أضف العمال أولا.</div>';return;}
+  const el=document.getElementById('evalTable');const ws=S.workers.filter(w=>w.active!==false&&inDept(w));
+  if(!ws.length){el.innerHTML=filterNote()+'<div class="empty">أضف العمال أولا.</div>';return;}
   const cr=S.settings.criteria,evs=S.evals[ym(curY,curM)]||{};
-  el.innerHTML=`<table><thead><tr><th>العامل</th>${cr.map(c=>`<th title="الوزن ${esc(c.weight)}">${esc(c.name)}<br><small style="font-weight:400">وزن ${esc(c.weight)}</small></th>`).join('')}<th>أيام غياب غير مبرر</th><th>النتيجة</th><th>ملاحظة</th></tr></thead><tbody>
-  ${ws.map(w=>{const ev=evs[w.id]||{s:{}};return `<tr><td><b>${esc(w.name)}</b><br><small style="color:var(--text3)">${esc(w.job)}</small></td>
+  el.innerHTML=filterNote()+`<table><thead><tr><th>العامل</th>${cr.map(c=>`<th title="الوزن ${esc(c.weight)}">${esc(c.name)}<br><small style="font-weight:400">وزن ${esc(c.weight)}</small></th>`).join('')}<th>أيام غياب غير مبرر</th><th>النتيجة</th><th>ملاحظة</th></tr></thead><tbody>
+  ${ws.map(w=>{const ev=evs[w.id]||{s:{}};return `<tr><td>${who(w,w.job)}</td>
     ${cr.map(c=>`<td><input class="score" type="number" min="0" max="10" step="0.5" value="${ev.s&&ev.s[c.id]!==undefined?esc(ev.s[c.id]):''}" oninput="setScore('${w.id}','${c.id}',this.value)"></td>`).join('')}
     <td><input class="score" type="number" min="0" step="1" value="${ev.abs?esc(ev.abs):''}" oninput="setEvalField('${w.id}','abs',this.value)"></td>
     <td id="sc-${w.id}">${scoreBadge(scoreOf(ev))}</td>
@@ -422,47 +505,114 @@ function copyPrevEval(){
 }
 
 function renderMonthly(){
-  const st=S.settings,mr=monthResults(curY,curM);
+  const st=S.settings,mr=monthResults(curY,curM);const rows=mr.rows.filter(r=>inDept(r.w));
   const pi=document.getElementById('profitInput');
   if(document.activeElement!==pi)pi.value=S.profits[ym(curY,curM)]??'';
   document.getElementById('profitPctShow').value=pct(st.profitPct);
   document.getElementById('profitPool').value=fmt(mr.pool);
-  document.getElementById('printMonthly').textContent=`${st.company} — كشف المنح لشهر ${MONTHS[curM-1]} ${curY}`;
-  const tb=mr.rows.reduce((a,r)=>a+r.bonus,0),ts=mr.rows.reduce((a,r)=>a+r.share,0);
+  document.getElementById('printMonthly').textContent=`${st.company} — كشف المنح لشهر ${MONTHS[curM-1]} ${curY}`+(curDept?` — قسم ${curDept}`:'');
+  const tb=rows.reduce((a,r)=>a+r.bonus,0),ts=rows.reduce((a,r)=>a+r.share,0);
   document.getElementById('monthKpis').innerHTML=`
     <div class="kpi"><div class="l">ربح الشركة</div><div class="v">${money(mr.profit)}</div></div>
-    <div class="kpi g"><div class="l">مجموع المنح الشهرية</div><div class="v">${money(tb)}</div></div>
-    <div class="kpi a"><div class="l">حصة العمال من الأرباح</div><div class="v">${money(ts)}</div></div>
-    <div class="kpi p"><div class="l">المجموع الكلي المدفوع</div><div class="v">${money(tb+ts)}</div></div>`;
+    <div class="kpi g"><div class="l">مجموع المنح الشهرية${curDept?' (القسم)':''}</div><div class="v">${money(tb)}</div></div>
+    <div class="kpi a"><div class="l">حصة العمال من الأرباح${curDept?' (القسم)':''}</div><div class="v">${money(ts)}</div></div>
+    <div class="kpi p"><div class="l">المجموع الكلي المدفوع${curDept?' (القسم)':''}</div><div class="v">${money(tb+ts)}</div></div>`;
   const meth={score:'حسب التقييم',scoreSalary:'حسب التقييم × الراتب',equal:'بالتساوي'}[st.profitMethod];
   document.getElementById('monthlyRules').innerHTML=`<b>المنحة الشهرية</b> = الراتب × ${pct(st.monthlyMax)} × نسبة التقييم، لمن يحصل على ${pct(st.monthlyMin)} على الأقل، مع خصم ${pct(st.absencePenalty)} من المنحة عن كل يوم غياب غير مبرر.<br>
-  <b>حصة الأرباح</b>: يوزَّع ${pct(st.profitPct)} من ربح الشهر ${meth} على العمال الذين حصلوا على ${pct(st.profitMin)} على الأقل.`;
+  <b>حصة الأرباح</b>: يوزَّع ${pct(st.profitPct)} من ربح الشهر ${meth} على كل عمال الشركة الذين حصلوا على ${pct(st.profitMin)} على الأقل.`;
   const el=document.getElementById('monthlyTable');
-  if(!mr.rows.length){el.innerHTML='<div class="empty">لا يوجد عمال.</div>';return;}
-  if(mr.pool>0&&ts===0)el.innerHTML='<p class="hint" style="color:var(--red)">⚠️ لا يوجد عامل مستحق لحصة الأرباح هذا الشهر (لم يُقيَّم أحد أو التقييمات أقل من الحد الأدنى).</p>';else el.innerHTML='';
-  el.innerHTML+=`<table><thead><tr><th>العامل</th><th>المنصب</th><th class="num">الراتب الأساسي</th><th>التقييم</th><th>غياب</th><th class="num">المنحة الشهرية</th><th class="num">حصة الأرباح</th><th class="num">المجموع</th></tr></thead><tbody>
-  ${mr.rows.map(r=>`<tr><td><b>${esc(r.w.name)}</b></td><td>${esc(r.w.job)}</td><td class="num">${money(r.w.salary)}</td><td>${scoreBadge(r.sc)}</td><td>${r.abs||0}</td>
-  <td class="num">${money(r.bonus)}</td><td class="num">${money(r.share)}</td><td class="num"><b>${money(r.total)}</b></td></tr>`).join('')}
-  </tbody><tfoot><tr><td colspan="5">المجموع</td><td class="num">${money(tb)}</td><td class="num">${money(ts)}</td><td class="num">${money(tb+ts)}</td></tr></tfoot></table>`;
+  if(!rows.length){el.innerHTML=filterNote()+'<div class="empty">لا يوجد عمال.</div>';return;}
+  let h=filterNote();
+  if(mr.pool>0&&mr.distributed===0)h+='<p class="hint" style="color:var(--red)">⚠️ لا يوجد عامل مستحق لحصة الأرباح هذا الشهر (لم يُقيَّم أحد أو التقييمات أقل من الحد الأدنى).</p>';
+  el.innerHTML=h+`<table><thead><tr><th>العامل</th><th>القسم</th><th class="num">الراتب الأساسي</th><th>التقييم</th><th>غياب</th><th class="num">المنحة الشهرية</th><th class="num">حصة الأرباح</th><th class="num">المجموع</th><th class="no-print"></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${who(r.w,r.w.job)}</td><td>${esc(r.w.dept)}</td><td class="num">${money(r.w.salary)}</td><td>${scoreBadge(r.sc)}</td><td>${r.abs||0}</td>
+  <td class="num">${money(r.bonus)}</td><td class="num">${money(r.share)}</td><td class="num"><b>${money(r.total)}</b></td>
+  <td class="no-print"><button class="btn btn-outline btn-sm" onclick="openSlip('${r.w.id}','m')">📄 كشف</button></td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="5">المجموع</td><td class="num">${money(tb)}</td><td class="num">${money(ts)}</td><td class="num">${money(tb+ts)}</td><td class="no-print"></td></tr></tfoot></table>`;
 }
 
 function renderAnnual(){
-  const st=S.settings,rows=annualResults(curY);
-  document.getElementById('printAnnual').textContent=`${st.company} — المنحة السنوية لسنة ${curY}`;
+  const st=S.settings,rows=annualResults(curY).filter(r=>inDept(r.w));
+  document.getElementById('printAnnual').textContent=`${st.company} — المنحة السنوية لسنة ${curY}`+(curDept?` — قسم ${curDept}`:'');
   const ta=rows.reduce((a,r)=>a+r.annual,0),tb=rows.reduce((a,r)=>a+r.bon,0),ts=rows.reduce((a,r)=>a+r.sh,0);
   let tp=0;for(let m=1;m<=12;m++)tp+=num(S.profits[ym(curY,m)]);
   document.getElementById('annualKpis').innerHTML=`
     <div class="kpi"><div class="l">ربح الشركة في السنة</div><div class="v">${money(tp)}</div></div>
-    <div class="kpi g"><div class="l">مجموع المنح السنوية</div><div class="v">${money(ta)}</div></div>
-    <div class="kpi"><div class="l">مجموع المنح الشهرية في السنة</div><div class="v">${money(tb)}</div></div>
-    <div class="kpi a"><div class="l">مجموع الأرباح الموزعة في السنة</div><div class="v">${money(ts)}</div></div>`;
+    <div class="kpi g"><div class="l">مجموع المنح السنوية${curDept?' (القسم)':''}</div><div class="v">${money(ta)}</div></div>
+    <div class="kpi"><div class="l">مجموع المنح الشهرية في السنة${curDept?' (القسم)':''}</div><div class="v">${money(tb)}</div></div>
+    <div class="kpi a"><div class="l">مجموع الأرباح الموزعة في السنة${curDept?' (القسم)':''}</div><div class="v">${money(ts)}</div></div>`;
   document.getElementById('annualRules').innerHTML=`<b>المنحة السنوية</b> = الراتب × ${fmt(st.annualMult)} شهر × معدل التقييم السنوي، لمن يكون معدله ${pct(st.annualMin)} على الأقل وقُيِّم في ${esc(st.annualMonths)} أشهر على الأقل.`;
   const el=document.getElementById('annualTable');
-  if(!rows.length){el.innerHTML='<div class="empty">لا توجد بيانات.</div>';return;}
-  el.innerHTML=`<table><thead><tr><th>#</th><th>العامل</th><th class="num">الراتب</th><th>أشهر مقيّمة</th><th>معدل التقييم السنوي</th><th class="num">المنحة السنوية</th><th class="num">مجموع المنح الشهرية</th><th class="num">مجموع حصص الأرباح</th><th class="num">المجموع السنوي</th></tr></thead><tbody>
-  ${rows.map((r,i)=>`<tr><td>${r.avg!==null?i+1:'—'}</td><td><b>${esc(r.w.name)}</b></td><td class="num">${money(r.w.salary)}</td><td>${r.n} / 12</td><td>${scoreBadge(r.avg)}</td>
-  <td class="num">${money(r.annual)}</td><td class="num">${money(r.bon)}</td><td class="num">${money(r.sh)}</td><td class="num"><b>${money(r.total)}</b></td></tr>`).join('')}
-  </tbody><tfoot><tr><td colspan="5">المجموع</td><td class="num">${money(ta)}</td><td class="num">${money(tb)}</td><td class="num">${money(ts)}</td><td class="num">${money(ta+tb+ts)}</td></tr></tfoot></table>`;
+  if(!rows.length){el.innerHTML=filterNote()+'<div class="empty">لا توجد بيانات.</div>';return;}
+  let rank=0;
+  el.innerHTML=filterNote()+`<table><thead><tr><th>#</th><th>العامل</th><th class="num">الراتب</th><th>أشهر مقيّمة</th><th>معدل التقييم السنوي</th><th class="num">المنحة السنوية</th><th class="num">مجموع المنح الشهرية</th><th class="num">مجموع حصص الأرباح</th><th class="num">المجموع السنوي</th><th class="no-print"></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${r.avg!==null?++rank:'—'}</td><td>${who(r.w,r.w.dept)}</td><td class="num">${money(r.w.salary)}</td><td>${r.n} / 12</td><td>${scoreBadge(r.avg)}</td>
+  <td class="num">${money(r.annual)}</td><td class="num">${money(r.bon)}</td><td class="num">${money(r.sh)}</td><td class="num"><b>${money(r.total)}</b></td>
+  <td class="no-print"><button class="btn btn-outline btn-sm" onclick="openSlip('${r.w.id}','y')">📄 كشف</button></td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="5">المجموع</td><td class="num">${money(ta)}</td><td class="num">${money(tb)}</td><td class="num">${money(ts)}</td><td class="num">${money(ta+tb+ts)}</td><td class="no-print"></td></tr></tfoot></table>`;
+}
+
+/* ───── Individual slip ───── */
+let slipW=null,slipM='m';
+function openSlip(id,mode){slipW=id;slipM=mode||'m';renderSlip();document.getElementById('slipModal').classList.add('show');}
+function closeSlip(){document.getElementById('slipModal').classList.remove('show');}
+function slipMode(m){slipM=m;renderSlip();}
+function printSlip(){document.body.classList.add('printing-slip');window.print();setTimeout(()=>document.body.classList.remove('printing-slip'),300);}
+window.addEventListener('afterprint',()=>document.body.classList.remove('printing-slip'));
+function renderSlip(){
+  const w=S.workers.find(x=>x.id===slipW);if(!w){closeSlip();return;}
+  const st=S.settings,cr=st.criteria;
+  document.getElementById('slipTabM').className='btn btn-sm '+(slipM==='m'?'btn-primary':'btn-outline');
+  document.getElementById('slipTabY').className='btn btn-sm '+(slipM==='y'?'btn-primary':'btn-outline');
+  const head=(title)=>`<div class="slip-head">${avatar(w,true)}<div class="t"><h4>${esc(w.name)}</h4><small>${esc(w.job)}${w.dept?' · '+esc(w.dept):''}${w.hire?' · موظف منذ '+esc(w.hire):''}</small></div>
+    <div style="text-align:left"><b>${esc(st.company)}</b><br><small>${title}</small></div></div>`;
+  const sign=`<div class="sign"><div>توقيع العامل</div><div>توقيع المسؤول</div></div>`;
+  let h='';
+  if(slipM==='m'){
+    const mr=monthResults(curY,curM);const r=mr.rows.find(x=>x.w.id===w.id);
+    const ev=(S.evals[ym(curY,curM)]||{})[w.id]||{s:{}};
+    h=head(`كشف المنح لشهر ${MONTHS[curM-1]} ${curY}`);
+    if(!r){h+='<div class="empty">هذا العامل غير نشط، فلا يظهر في كشوف الأشهر.</div>';}
+    else{
+      h+=`<div class="slip-grid">
+        <div>الراتب الأساسي<b>${money(w.salary)}</b></div>
+        <div>نتيجة التقييم<b>${r.sc===null?'غير مقيّم':pct(r.sc)}</b></div>
+        <div>أيام الغياب غير المبرر<b>${r.abs||0}</b></div>
+        <div>الترتيب في الشركة<b>${r.sc===null?'—':(mr.rows.filter(x=>x.sc!==null&&x.sc>r.sc).length+1)+' / '+mr.rows.filter(x=>x.sc!==null).length}</b></div></div>
+      <h5>تفاصيل التقييم</h5>
+      <table><thead><tr><th>المعيار</th><th>الوزن</th><th>النقطة / 10</th><th></th></tr></thead><tbody>
+      ${cr.map(c=>{const v=ev.s&&ev.s[c.id];return `<tr><td>${esc(c.name)}</td><td>${esc(c.weight)}</td><td>${v===undefined||v===''?'—':esc(v)}</td><td>${bar(v===undefined?0:num(v)*10)}</td></tr>`;}).join('')}
+      </tbody></table>
+      ${ev.note?`<p class="hint" style="margin-top:8px"><b>ملاحظة:</b> ${esc(ev.note)}</p>`:''}
+      <h5>المبالغ المستحقة</h5>
+      <table><tbody>
+        <tr><td>المنحة الشهرية <small style="color:var(--text3)">(الراتب × ${pct(st.monthlyMax)} × التقييم${r.abs?` − خصم ${r.abs} يوم غياب`:''})</small></td><td class="num">${money(r.bonus)}</td></tr>
+        <tr><td>حصة الأرباح <small style="color:var(--text3)">(${pct(st.profitPct)} من ربح الشهر يوزع على المستحقين)</small></td><td class="num">${money(r.share)}</td></tr>
+      </tbody><tfoot><tr><td>المجموع المستحق لهذا الشهر</td><td class="num">${money(r.total)}</td></tr></tfoot></table>
+      ${r.sc!==null&&r.sc<num(st.monthlyMin)?`<p class="hint" style="color:var(--red);margin-top:8px">التقييم أقل من الحد الأدنى (${pct(st.monthlyMin)}) لاستحقاق المنحة الشهرية.</p>`:''}`;
+    }
+  }else{
+    h=head(`الكشف السنوي لسنة ${curY}`);
+    const ar=annualResults(curY).find(x=>x.w.id===w.id);
+    let bodyRows='';
+    for(let m=1;m<=12;m++){const r=monthResults(curY,m).rows.find(x=>x.w.id===w.id);
+      bodyRows+=`<tr><td>${MONTHS[m-1]}</td><td>${r?scoreBadge(r.sc):'—'}</td><td>${r?r.abs||0:'—'}</td><td class="num">${money(r?r.bonus:0)}</td><td class="num">${money(r?r.share:0)}</td><td class="num"><b>${money(r?r.total:0)}</b></td></tr>`;}
+    h+=`<div class="slip-grid">
+      <div>الراتب الأساسي<b>${money(w.salary)}</b></div>
+      <div>أشهر مقيّمة<b>${ar?ar.n:0} / 12</b></div>
+      <div>معدل التقييم السنوي<b>${ar&&ar.avg!==null?pct(ar.avg):'—'}</b></div>
+      <div>المنحة السنوية<b>${money(ar?ar.annual:0)}</b></div></div>
+    <h5>التفاصيل الشهرية</h5>
+    <table><thead><tr><th>الشهر</th><th>التقييم</th><th>غياب</th><th class="num">المنحة الشهرية</th><th class="num">حصة الأرباح</th><th class="num">المجموع</th></tr></thead><tbody>${bodyRows}</tbody>
+    <tfoot><tr><td colspan="3">مجموع الأشهر</td><td class="num">${money(ar?ar.bon:0)}</td><td class="num">${money(ar?ar.sh:0)}</td><td class="num">${money(ar?ar.bon+ar.sh:0)}</td></tr></tfoot></table>
+    <h5>الملخص السنوي</h5>
+    <table><tbody>
+      <tr><td>مجموع المنح الشهرية</td><td class="num">${money(ar?ar.bon:0)}</td></tr>
+      <tr><td>مجموع حصص الأرباح</td><td class="num">${money(ar?ar.sh:0)}</td></tr>
+      <tr><td>المنحة السنوية <small style="color:var(--text3)">(الراتب × ${fmt(st.annualMult)} شهر × معدل التقييم)</small></td><td class="num">${money(ar?ar.annual:0)}</td></tr>
+    </tbody><tfoot><tr><td>المجموع السنوي</td><td class="num">${money(ar?ar.total:0)}</td></tr></tfoot></table>`;
+  }
+  document.getElementById('slipBody').innerHTML=h+sign;
 }
 
 function renderSettings(){
@@ -488,11 +638,20 @@ function delCriterion(i){if(S.settings.criteria.length<=1){toast('يجب الإ�
   if(!confirm('حذف المعيار «'+S.settings.criteria[i].name+'»؟'))return;S.settings.criteria.splice(i,1);save();renderAll();}
 
 /* ───── Workers CRUD ───── */
-let editId=null;
+let editId=null,wPhoto='';
+function setPhoto(d){wPhoto=d||'';document.getElementById('wPhotoPrev').innerHTML=avatar({name:wName.value||'?',photo:wPhoto},true);}
+function pickPhoto(inp){
+  const f=inp.files[0];inp.value='';if(!f)return;
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const z=160,c=document.createElement('canvas');c.width=c.height=z;const s=Math.min(img.width,img.height);
+    c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,z,z);URL.revokeObjectURL(url);setPhoto(c.toDataURL('image/jpeg',0.8));};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('تعذر قراءة الصورة');};
+  img.src=url;
+}
 function openWorker(id){
   editId=id||null;const w=id?S.workers.find(x=>x.id===id):{};
   document.getElementById('wmTitle').textContent=id?'تعديل عامل':'إضافة عامل';
-  wName.value=w.name||'';wJob.value=w.job||'';wDept.value=w.dept||'';wSalary.value=w.salary??'';wHire.value=w.hire||'';wActive.value=w.active===false?'0':'1';
+  wName.value=w.name||'';wJob.value=w.job||'';wDept.value=w.dept||'';wSalary.value=w.salary??'';wHire.value=w.hire||'';wActive.value=w.active===false?'0':'1';setPhoto(w.photo);
   document.getElementById('workerModal').classList.add('show');wName.focus();
 }
 function closeWorker(){document.getElementById('workerModal').classList.remove('show');}
@@ -500,9 +659,10 @@ function saveWorker(){
   const name=wName.value.trim(),salary=num(wSalary.value);
   if(!name){toast('أدخل اسم العامل');return;}
   if(salary<=0){toast('أدخل الراتب الأساسي');return;}
-  const d={name,job:wJob.value.trim(),dept:wDept.value.trim(),salary,hire:wHire.value,active:wActive.value==='1'};
+  const d={name,job:wJob.value.trim(),dept:wDept.value.trim(),salary,hire:wHire.value,active:wActive.value==='1',photo:wPhoto};
   if(editId)Object.assign(S.workers.find(x=>x.id===editId),d);else S.workers.push({id:uid(),...d});
-  save();closeWorker();renderAll();toast('تم الحفظ');
+  try{save();}catch(e){toast('تعذر الحفظ: مساحة التخزين ممتلئة، جرّب صورة أصغر');return;}
+  closeWorker();renderAll();toast('تم الحفظ');
 }
 function delWorker(id){
   const w=S.workers.find(x=>x.id===id);
@@ -516,13 +676,13 @@ function csv(rows){return '﻿'+rows.map(r=>r.map(c=>{const s=String(c??'');retu
 const r2=n=>(Math.round((+n||0)*100)/100).toString().replace('.',',');
 function exportMonthlyCSV(){
   const mr=monthResults(curY,curM);
-  const rows=[['العامل','المنصب','الراتب الأساسي','التقييم %','أيام الغياب','المنحة الشهرية','حصة الأرباح','المجموع']];
-  mr.rows.forEach(r=>rows.push([r.w.name,r.w.job,r2(r.w.salary),r.sc===null?'':r2(r.sc),r.abs||0,r2(r.bonus),r2(r.share),r2(r.total)]));
+  const rows=[['العامل','المنصب','القسم','الراتب الأساسي','التقييم %','أيام الغياب','المنحة الشهرية','حصة الأرباح','المجموع']];
+  mr.rows.filter(r=>inDept(r.w)).forEach(r=>rows.push([r.w.name,r.w.job,r.w.dept||'',r2(r.w.salary),r.sc===null?'':r2(r.sc),r.abs||0,r2(r.bonus),r2(r.share),r2(r.total)]));
   download(`منح_${ym(curY,curM)}.csv`,csv(rows),'text/csv;charset=utf-8');
 }
 function exportAnnualCSV(){
-  const rows=[['العامل','الراتب','أشهر مقيمة','معدل التقييم %','المنحة السنوية','مجموع المنح الشهرية','مجموع حصص الأرباح','المجموع السنوي']];
-  annualResults(curY).forEach(r=>rows.push([r.w.name,r2(r.w.salary),r.n,r.avg===null?'':r2(r.avg),r2(r.annual),r2(r.bon),r2(r.sh),r2(r.total)]));
+  const rows=[['العامل','القسم','الراتب','أشهر مقيمة','معدل التقييم %','المنحة السنوية','مجموع المنح الشهرية','مجموع حصص الأرباح','المجموع السنوي']];
+  annualResults(curY).filter(r=>inDept(r.w)).forEach(r=>rows.push([r.w.name,r.w.dept||'',r2(r.w.salary),r.n,r.avg===null?'':r2(r.avg),r2(r.annual),r2(r.bon),r2(r.sh),r2(r.total)]));
   download(`منحة_سنوية_${curY}.csv`,csv(rows),'text/csv;charset=utf-8');
 }
 function exportJSON(){download(`نسخة_تقييم_العمال_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(S,null,1),'application/json');toast('تم حفظ النسخة الاحتياطية');}
@@ -553,7 +713,8 @@ function init(){
   sm.innerHTML=MONTHS.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');
   let ys='';for(let y=now.getFullYear()-5;y<=now.getFullYear()+1;y++)ys+=`<option value="${y}">${y}</option>`;sy.innerHTML=ys;
   sm.value=curM;sy.value=curY;
-  sm.onchange=()=>{curM=+sm.value;renderAll();};sy.onchange=()=>{curY=+sy.value;renderAll();};
+  sm.onchange=()=>{curM=+sm.value;renderAll();};
+  document.getElementById('selDept').onchange=e=>setDept(e.target.value);sy.onchange=()=>{curY=+sy.value;renderAll();};
   document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));
     document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='p-'+t.dataset.p));
@@ -562,7 +723,8 @@ function init(){
     const k=ym(curY,curM);if(e.target.value==='')delete S.profits[k];else S.profits[k]=num(e.target.value);save();renderMonthly();renderDash();renderAnnual();
   });
   document.getElementById('workerModal').addEventListener('click',e=>{if(e.target.id==='workerModal')closeWorker();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeWorker();});
+  document.getElementById('slipModal').addEventListener('click',e=>{if(e.target.id==='slipModal')closeSlip();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeWorker();closeSlip();}});
   bindSettings();renderAll();
 }
 init();
