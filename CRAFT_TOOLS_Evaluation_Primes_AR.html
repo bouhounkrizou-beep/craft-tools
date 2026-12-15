@@ -4,6 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>CRAFT TOOLS — تقييم العمال والمنح</title>
+<meta name="claude:search" content="أداة عربية لتقييم العمال شهريًا وحساب المنحة الشهرية والمنحة السنوية وتوزيع نسبة من أرباح الشركة عليهم. يدخل المسؤول العمال ونقاط التقييم وربح الشهر فتُحسب المبالغ تلقائيًا مع كشف فردي لكل عامل. Worker evaluation, bonus and profit-sharing calculator, payroll bonus tracker.">
 <link rel="icon" id="favicon" href="">
 <style>
 /* Cairo font (SIL Open Font License 1.1), embedded for offline use */
@@ -161,6 +162,17 @@ body.printing-slip #slipModal .modal{max-width:none;max-height:none;box-shadow:n
   .av.lg{width:64px;height:64px;font-size:24px}
   #toast{bottom:14px;width:max-content;max-width:90vw}
 }
+#cloudSt{font-size:11.5px;font-weight:600;color:var(--text2);white-space:nowrap}
+#cloudSt.ok{color:var(--green)}#cloudSt.bad{color:var(--red)}
+#askModal{z-index:950}
+.ask-box{max-width:420px}
+.ask-box p{white-space:pre-line;line-height:1.7;margin-bottom:16px}
+#loadOv{position:fixed;inset:0;background:var(--bg);z-index:900;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px;text-align:center}
+#loadOv.show{display:flex}
+#loadOv img{height:56px}
+#loadOv .spin{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--brand);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#loadOv .spin{animation:none}}
 @media print{
   .print-title{display:flex!important}
   #topbar,#tabs,.no-print,button{display:none!important}
@@ -187,6 +199,8 @@ body.printing-slip #slipModal .modal{max-width:none;max-height:none;box-shadow:n
     <select id="selYear"></select>
     <span style="margin-inline-start:8px">القسم:</span>
     <select id="selDept"></select>
+    <span id="cloudSt"></span>
+    <claude-share></claude-share>
   </div>
 </div>
 
@@ -253,7 +267,7 @@ body.printing-slip #slipModal .modal{max-width:none;max-height:none;box-shadow:n
       <h2>كشف المنح لشهر <span class="periodLbl"></span>
         <span class="row no-print">
           <button class="btn btn-outline btn-sm" onclick="exportMonthlyCSV()">⬇️ تصدير Excel (CSV)</button>
-          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ طباعة</button>
+          <button class="btn btn-outline btn-sm" onclick="printPage('p-monthly')">🖨️ طباعة</button>
         </span>
       </h2>
       <p class="hint" id="monthlyRules"></p>
@@ -269,7 +283,7 @@ body.printing-slip #slipModal .modal{max-width:none;max-height:none;box-shadow:n
       <h2>المنحة السنوية لسنة <span class="yearLbl"></span>
         <span class="row no-print">
           <button class="btn btn-outline btn-sm" onclick="exportAnnualCSV()">⬇️ تصدير Excel (CSV)</button>
-          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ طباعة</button>
+          <button class="btn btn-outline btn-sm" onclick="printPage('p-annual')">🖨️ طباعة</button>
         </span>
       </h2>
       <p class="hint" id="annualRules"></p>
@@ -322,7 +336,7 @@ body.printing-slip #slipModal .modal{max-width:none;max-height:none;box-shadow:n
     </div>
     <div class="card">
       <h2>البيانات</h2>
-      <p class="hint">تُحفظ البيانات في هذا المتصفح فقط. احفظ نسخة احتياطية بانتظام لتنقلها إلى جهاز آخر أو لتحميها من الضياع.</p>
+      <p class="hint" id="dataHint">تُحفظ البيانات في هذا المتصفح فقط. احفظ نسخة احتياطية بانتظام لتنقلها إلى جهاز آخر أو لتحميها من الضياع.</p>
       <div class="row">
         <button class="btn btn-success" onclick="exportJSON()">💾 حفظ نسخة احتياطية</button>
         <label class="btn btn-outline">📂 استرجاع نسخة<input type="file" accept=".json" style="display:none" onchange="importJSON(this)"></label>
@@ -376,6 +390,24 @@ body.printing-slip #slipModal .modal{max-width:none;max-height:none;box-shadow:n
   </div>
 </div>
 
+<div class="modal-bg" id="askModal">
+  <div class="modal ask-box">
+    <h3 id="askTitle">تأكيد</h3>
+    <p id="askMsg"></p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-outline" id="askNo">إلغاء</button>
+      <button class="btn btn-primary" id="askYes">متابعة</button>
+    </div>
+  </div>
+</div>
+
+<div id="loadOv">
+  <img class="logoFull" alt="CRAFT TOOLS">
+  <div class="spin"></div>
+  <div id="loadMsg">جاري تحميل بياناتك…</div>
+  <button class="btn btn-outline" id="loadSkip" style="display:none">المتابعة بدون حفظ على الإنترنت</button>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -407,11 +439,89 @@ let S=load();
 const now=new Date();
 let curY=now.getFullYear(), curM=now.getMonth()+1;
 
-function load(){
-  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings){const def=DEFAULT_STATE();d.settings={...def.settings,...d.settings};d.evals=d.evals||{};d.profits=d.profits||{};d.workers=d.workers||[];return d;}}catch(e){}
-  return DEFAULT_STATE();
+/* ───── Storage: this browser always; the user's Claude account when opened from the link ───── */
+function lsGet(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+function lsSet(v){try{localStorage.setItem(KEY,v);return true;}catch(e){return false;}}
+function normalize(d){const def=DEFAULT_STATE();d.settings={...def.settings,...(d.settings||{})};d.evals=d.evals||{};d.profits=d.profits||{};d.workers=d.workers||[];return d;}
+function load(){try{const d=JSON.parse(lsGet());if(d&&d.settings)return normalize(d);}catch(e){}return DEFAULT_STATE();}
+function save(){
+  const ok=lsSet(JSON.stringify(S));
+  if(cloud.db&&cloud.on)queueCloud();
+  else if(!ok&&!HOSTED)throw new Error('storage');
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+const HOSTED=!!(window.claude&&typeof window.claude.use==='function');
+const cloud={db:null,on:false,last:{},timer:0,busy:false,again:false};
+function setSt(t,cls){const e=document.getElementById('cloudSt');e.textContent=t;e.className=cls||'';}
+function cloudDocs(){
+  const d={'app/main':{v:1,settings:S.settings,workers:S.workers.map(({photo,...w})=>w)}};
+  new Set([...Object.keys(S.evals),...Object.keys(S.profits)]).forEach(k=>{d['months/'+k]={evals:S.evals[k]||{},profit:S.profits[k]??null};});
+  S.workers.forEach(w=>{if(w.photo)d['photos/'+w.id]={d:w.photo};});
+  return d;
+}
+function queueCloud(){setSt('جاري الحفظ…');clearTimeout(cloud.timer);cloud.timer=setTimeout(flushCloud,700);}
+async function flushCloud(){
+  if(!cloud.db||!cloud.on)return;
+  if(cloud.busy){cloud.again=true;return;}
+  cloud.busy=true;let failed=false;
+  try{
+    const docs=cloudDocs();
+    for(const [path,obj] of Object.entries(docs)){
+      const j=JSON.stringify(obj);if(cloud.last[path]===j)continue;
+      try{await cloud.db.doc(path).set(JSON.parse(j));cloud.last[path]=j;}
+      catch(e){failed=true;if(e&&e.code==='quota_exceeded')toast('مساحة التخزين ممتلئة: احذف بعض الصور');}
+    }
+    for(const path of Object.keys(cloud.last)){
+      if(docs[path])continue;
+      try{await cloud.db.doc(path).delete();delete cloud.last[path];}catch(e){failed=true;}
+    }
+  }finally{cloud.busy=false;}
+  if(cloud.again){cloud.again=false;return flushCloud();}
+  if(failed){setSt('⚠️ لم يُحفظ — سنعيد المحاولة','bad');clearTimeout(cloud.timer);cloud.timer=setTimeout(flushCloud,5000);}
+  else setSt('✓ محفوظ في حسابك','ok');
+}
+function useCloudState(main,months,photos){
+  const m=main.data();
+  const st=normalize({settings:m.settings,workers:m.workers||[],evals:{},profits:{}});
+  months.docs.forEach(d=>{const x=d.data()||{};if(x.evals&&Object.keys(x.evals).length)st.evals[d.id]=x.evals;if(x.profit!==null&&x.profit!==undefined)st.profits[d.id]=x.profit;});
+  photos.docs.forEach(d=>{const w=st.workers.find(w=>w.id===d.id);const x=d.data()||{};if(w&&typeof x.d==='string'&&x.d.startsWith('data:image/'))w.photo=x.d;});
+  S=JSON.parse(JSON.stringify(st));lsSet(JSON.stringify(S));
+  cloud.last={};
+  const known=new Set([main,...months.docs,...photos.docs].map(d=>d===main?'app/main':(months.docs.includes(d)?'months/':'photos/')+d.id));
+  Object.entries(cloudDocs()).forEach(([p,o])=>{if(known.has(p))cloud.last[p]=JSON.stringify(o);});
+}
+async function cloudInit(){
+  if(!HOSTED){setSt('');return;}
+  const ov=document.getElementById('loadOv');ov.classList.add('show');
+  let done=false;
+  const finish=(mode)=>{if(done)return;done=true;ov.classList.remove('show');
+    if(mode==='cloud'){cloud.on=true;document.getElementById('dataHint').textContent='تُحفظ بياناتك تلقائيًا في حسابك على Claude، وتظهر على كل أجهزتك عند فتح نفس الرابط. لا يراها إلا أنت ومن تعطيه صلاحية التعديل. يمكنك أيضًا حفظ نسخة احتياطية في ملف.';}
+    else{setSt('⚠️ الحفظ على هذا الجهاز فقط','bad');}
+    renderAll();};
+  const slow=setTimeout(()=>{document.getElementById('loadMsg').textContent='الاتصال بطيء… ما زلنا نحاول تحميل بياناتك.';const b=document.getElementById('loadSkip');b.style.display='';b.onclick=()=>finish('local');},10000);
+  let db=null;try{db=await window.claude.use('db');}catch(e){db=null;}
+  if(!db){clearTimeout(slow);finish('local');return;}
+  try{
+    const [main,months,photos]=await Promise.all([db.doc('app/main').get(),db.collection('months').get(),db.collection('photos').get()]);
+    clearTimeout(slow);if(done)return;
+    if(main.exists){useCloudState(main,months,photos);cloud.db=db;finish('cloud');setSt('✓ محفوظ في حسابك','ok');}
+    else if(main.metadata&&main.metadata.fromCache){finish('local');}
+    else{cloud.db=db;finish('cloud');if(S.workers.length||Object.keys(S.evals).length)queueCloud();else setSt('✓ جاهز','ok');}
+  }catch(e){clearTimeout(slow);finish('local');}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cloud.timer){clearTimeout(cloud.timer);flushCloud();}});
+
+/* ───── Dialog (replaces confirm/alert, which are blocked inside Claude) ───── */
+function ask(msg,yes='متابعة',title='تأكيد'){
+  return new Promise(res=>{
+    const m=document.getElementById('askModal');
+    document.getElementById('askTitle').textContent=title;document.getElementById('askMsg').textContent=msg;
+    const y=document.getElementById('askYes'),n=document.getElementById('askNo');
+    y.textContent=yes;y.className='btn '+(/حذف|مسح/.test(yes)?'btn-danger':'btn-primary');
+    const close=v=>{m.classList.remove('show');y.onclick=n.onclick=m.onclick=null;res(v);};
+    y.onclick=()=>close(true);n.onclick=()=>close(false);m.onclick=e=>{if(e.target===m)close(false);};
+    m.classList.add('show');y.focus();
+  });
+}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmt(n){return (Math.round((+n||0)*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -562,10 +672,10 @@ function setScore(wid,cid,v){
 }
 function setEvalField(wid,f,v){const ev=getEv(wid);ev[f]=f==='abs'?Math.max(0,num(v)):v;save();refreshLight();}
 function refreshLight(){renderDash();renderMonthly();renderAnnual();}
-function copyPrevEval(){
+async function copyPrevEval(){
   let y=curY,m=curM-1;if(m<1){m=12;y--;}
   const prev=S.evals[ym(y,m)];if(!prev){toast('لا يوجد تقييم للشهر السابق');return;}
-  if(S.evals[ym(curY,curM)]&&Object.keys(S.evals[ym(curY,curM)]).length&&!confirm('سيتم استبدال تقييم هذا الشهر. هل تريد المتابعة؟'))return;
+  if(S.evals[ym(curY,curM)]&&Object.keys(S.evals[ym(curY,curM)]).length&&!(await ask('سيتم استبدال تقييم هذا الشهر بتقييم الشهر السابق. هل تريد المتابعة؟')))return;
   const c={};Object.keys(prev).forEach(k=>c[k]={s:{...prev[k].s},abs:0,note:''});
   S.evals[ym(curY,curM)]=c;save();renderAll();toast('تم نسخ تقييم الشهر السابق');
 }
@@ -623,7 +733,21 @@ let slipW=null,slipM='m';
 function openSlip(id,mode){slipW=id;slipM=mode||'m';renderSlip();document.getElementById('slipModal').classList.add('show');}
 function closeSlip(){document.getElementById('slipModal').classList.remove('show');}
 function slipMode(m){slipM=m;renderSlip();}
-function printSlip(){document.body.classList.add('printing-slip');window.print();setTimeout(()=>document.body.classList.remove('printing-slip'),300);}
+function printDoc(title,inner){
+  const css=document.querySelector('style').textContent;
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${css}
+body{background:#fff;padding:16px}.no-print,button{display:none!important}.print-title{display:flex!important}.page{display:block!important}</style></head><body>${inner}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`;
+}
+function printSlip(){
+  if(HOSTED){const w=S.workers.find(x=>x.id===slipW);const t='كشف '+(w?w.name:'')+' '+(slipM==='m'?ym(curY,curM):curY);
+    download(t.replace(/\s+/g,'_')+'.html',printDoc(t,'<div class="slip">'+document.getElementById('slipBody').innerHTML+'</div>'),'text/html');return;}
+  document.body.classList.add('printing-slip');window.print();setTimeout(()=>document.body.classList.remove('printing-slip'),300);
+}
+function printPage(id){
+  if(HOSTED){const t=id==='p-monthly'?'منح_'+ym(curY,curM):'منحة_سنوية_'+curY;
+    download(t+'.html',printDoc(t,'<main class="page active">'+document.getElementById(id).innerHTML+'</main>'),'text/html');return;}
+  window.print();
+}
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing-slip'));
 function renderSlip(){
   const w=S.workers.find(x=>x.id===slipW);if(!w){closeSlip();return;}
@@ -700,8 +824,8 @@ function bindSettings(){
   });
 }
 function addCriterion(){S.settings.criteria.push({id:'c'+uid(),name:'معيار جديد',weight:10});save();renderAll();}
-function delCriterion(i){if(S.settings.criteria.length<=1){toast('يجب الإبقاء على معيار واحد على الأقل');return;}
-  if(!confirm('حذف المعيار «'+S.settings.criteria[i].name+'»؟'))return;S.settings.criteria.splice(i,1);save();renderAll();}
+async function delCriterion(i){if(S.settings.criteria.length<=1){toast('يجب الإبقاء على معيار واحد على الأقل');return;}
+  if(!(await ask('حذف المعيار «'+S.settings.criteria[i].name+'»؟','حذف')))return;S.settings.criteria.splice(i,1);save();renderAll();}
 
 /* ───── Workers CRUD ───── */
 let editId=null,wPhoto='';
@@ -730,14 +854,19 @@ function saveWorker(){
   try{save();}catch(e){toast('تعذر الحفظ: مساحة التخزين ممتلئة، جرّب صورة أصغر');return;}
   closeWorker();renderAll();toast('تم الحفظ');
 }
-function delWorker(id){
+async function delWorker(id){
   const w=S.workers.find(x=>x.id===id);
-  if(!confirm('حذف العامل «'+w.name+'» وكل تقييماته؟\nإذا غادر الشركة فقط، يمكنك جعله «غير نشط» للاحتفاظ بسجله.'))return;
+  if(!(await ask('حذف العامل «'+w.name+'» وكل تقييماته؟\nإذا غادر الشركة فقط، يمكنك جعله «غير نشط» للاحتفاظ بسجله.','حذف')))return;
   S.workers=S.workers.filter(x=>x.id!==id);Object.values(S.evals).forEach(e=>delete e[id]);save();renderAll();
 }
 
 /* ───── Export / import ───── */
-function download(name,content,type){const b=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+async function download(name,content,type){
+  if(HOSTED){let dl=null;try{dl=await window.claude.use('downloads');}catch(e){}
+    if(!dl){toast('التحميل غير متاح هنا');return false;}
+    try{await dl.save({filename:name,data:content});return true;}
+    catch(e){const c=e&&e.code;toast(c==='declined'?'تم إلغاء التحميل':c==='host_unavailable'?'التطبيق لا يسمح بالتحميل: افتح الرابط في المتصفح':'تعذر التحميل');return false;}}
+  const b=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return true;}
 function csv(rows){return '﻿'+rows.map(r=>r.map(c=>{const s=String(c??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(';')).join('\r\n');}
 const r2=n=>(Math.round((+n||0)*100)/100).toString().replace('.',',');
 function exportMonthlyCSV(){
@@ -751,17 +880,18 @@ function exportAnnualCSV(){
   annualResults(curY).filter(r=>inDept(r.w)).forEach(r=>rows.push([r.w.name,r.w.dept||'',r2(r.w.salary),r.n,r.avg===null?'':r2(r.avg),r2(r.annual),r2(r.bon),r2(r.sh),r2(r.total)]));
   download(`منحة_سنوية_${curY}.csv`,csv(rows),'text/csv;charset=utf-8');
 }
-function exportJSON(){download(`نسخة_تقييم_العمال_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(S,null,1),'application/json');toast('تم حفظ النسخة الاحتياطية');}
+async function exportJSON(){const t=new Date();const d=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');if(await download(`نسخة_تقييم_العمال_${d}.json`,JSON.stringify(S,null,1),'application/json'))toast('تم حفظ النسخة الاحتياطية');}
 function importJSON(inp){
   const f=inp.files[0];if(!f)return;const rd=new FileReader();
-  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.settings||!Array.isArray(d.workers))throw 0;
-    if(!confirm('سيتم استبدال كل البيانات الحالية بالنسخة المختارة. متابعة؟'))return;
-    localStorage.setItem(KEY,JSON.stringify(d));S=load();renderAll();toast('تم الاسترجاع');}catch(e){alert('ملف غير صالح');}inp.value='';};
+  rd.onload=async()=>{inp.value='';let d;
+    try{d=JSON.parse(rd.result);if(!d||!d.settings||!Array.isArray(d.workers))throw 0;}catch(e){toast('ملف غير صالح');return;}
+    if(!(await ask('سيتم استبدال كل البيانات الحالية بالنسخة المختارة. متابعة؟','استرجاع')))return;
+    S=normalize(d);save();renderAll();toast('تم الاسترجاع');};
   rd.readAsText(f);
 }
-function resetAll(){if(!confirm('مسح كل العمال والتقييمات والإعدادات نهائيا؟'))return;S=DEFAULT_STATE();save();renderAll();toast('تم المسح');}
-function loadDemo(){
-  if(S.workers.length&&!confirm('سيتم استبدال البيانات الحالية ببيانات تجريبية. متابعة؟'))return;
+async function resetAll(){if(!(await ask('مسح كل العمال والتقييمات والإعدادات نهائيا؟','مسح')))return;S=DEFAULT_STATE();save();renderAll();toast('تم المسح');}
+async function loadDemo(){
+  if(S.workers.length&&!(await ask('سيتم استبدال البيانات الحالية ببيانات تجريبية. متابعة؟')))return;
   S=DEFAULT_STATE();
   const names=[['أحمد بن علي','رئيس ورشة','الإنتاج',65000],['محمد قاسمي','حرفي','الإنتاج',45000],['فاطمة زهراء','محاسبة','الإدارة',55000],['يوسف مراد','حرفي','الإنتاج',42000],['سارة بوزيد','بائعة','المبيعات',40000],['كريم حداد','سائق','التوصيل',38000]];
   names.forEach(n=>S.workers.push({id:uid(),name:n[0],job:n[1],dept:n[2],salary:n[3],hire:'2023-01-15',active:true}));
@@ -800,8 +930,8 @@ function init(){
   });
   document.getElementById('workerModal').addEventListener('click',e=>{if(e.target.id==='workerModal')closeWorker();});
   document.getElementById('slipModal').addEventListener('click',e=>{if(e.target.id==='slipModal')closeSlip();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeWorker();closeSlip();}});
-  bindSettings();renderAll();labelTables();
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeWorker();closeSlip();if(document.getElementById('askModal').classList.contains('show'))document.getElementById('askNo').click();}});
+  bindSettings();renderAll();labelTables();cloudInit();
   let lt=0;const mo=new MutationObserver(()=>{cancelAnimationFrame(lt);lt=requestAnimationFrame(labelTables);});
   mo.observe(document.querySelector('main'),{childList:true,subtree:true});
   mo.observe(document.getElementById('slipBody'),{childList:true,subtree:true});
