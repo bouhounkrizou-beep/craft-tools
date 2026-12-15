@@ -98,6 +98,58 @@ input.score{width:58px;text-align:center}
 body.printing-slip>*:not(#slipModal){display:none!important}
 body.printing-slip #slipModal{position:static;display:block;background:none;padding:0}
 body.printing-slip #slipModal .modal{max-width:none;max-height:none;box-shadow:none;padding:0}
+/* ───── Mobile ───── */
+@media (max-width:760px){
+  html{font-size:15px}
+  #topbar{position:static;padding:10px 12px;gap:8px}
+  .brand-sub{display:none}
+  .period{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .period>span{display:none}
+  .period select{width:100%;padding:9px 8px;font-size:15px}
+  .period #selDept{grid-column:1 / -1}
+  #tabs{position:sticky;top:0;z-index:300;padding:0 6px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .tab{padding:12px 11px;font-size:13px}
+  main{padding:10px}
+  .card{padding:12px;border-radius:10px}
+  .card h2{font-size:15px}
+  .card h2 .row{width:100%}
+  .card h2 .row .btn{flex:1;justify-content:center}
+  .kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{padding:10px}
+  .kpi .v{font-size:16px;word-break:break-word}
+  .form-grid{grid-template-columns:1fr}
+  input,select,textarea{font-size:16px;padding:9px 10px}
+  input.score{width:84px;padding:8px}
+  .btn{padding:10px 14px;font-size:13px}
+  .btn-sm{padding:8px 12px;font-size:12.5px}
+  /* tables become cards */
+  table.resp thead{display:none}
+  table.resp,table.resp tbody,table.resp tfoot{display:block;width:100%}
+  table.resp tr{display:block;background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;padding:4px 12px;box-shadow:var(--shadow)}
+  table.resp tr:hover td{background:none}
+  table.resp tfoot tr{background:var(--bg3)}
+  table.resp td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:none;border-bottom:1px dashed var(--border);padding:8px 0;text-align:right;min-height:38px}
+  table.resp td:last-child{border-bottom:none}
+  table.resp td::before{content:attr(data-label);font-weight:600;color:var(--text2);font-size:12.5px;flex-shrink:0}
+  table.resp td[data-label=""]::before,table.resp td:has(.who)::before{display:none}
+  table.resp td:has(.who){border-bottom:1.5px solid var(--border);padding:10px 0}
+  table.resp td:empty,table.resp td[data-label="#"],table.resp td:has(>.bar){display:none}
+  table.keep{font-size:12.5px}
+  table.keep td,table.keep th{padding:6px 5px}
+  table.keep .bar{min-width:40px}
+  table.resp td.num{direction:ltr;justify-content:space-between;flex-direction:row-reverse}
+  table.resp td .bar{flex:1;min-width:0}
+  table.resp td input[type=text]{flex:1;min-width:0}
+  table.resp td.no-print{justify-content:flex-end;flex-wrap:wrap}
+  .filter-note{flex-direction:column;align-items:stretch}
+  .modal-bg{padding:0;align-items:stretch}
+  .modal,.modal.wide{max-width:none;max-height:none;height:100%;border-radius:0;padding:14px}
+  .slip-head{flex-wrap:wrap}
+  .slip-head>div:last-child{width:100%;text-align:right!important}
+  .slip-grid{grid-template-columns:1fr 1fr}
+  .av.lg{width:64px;height:64px;font-size:24px}
+  #toast{bottom:14px;width:max-content;max-width:90vw}
+}
 @media print{
   #topbar,#tabs,.no-print,button{display:none!important}
   main{padding:0}.card{box-shadow:none;border:1px solid #ccc}
@@ -480,7 +532,7 @@ function renderEval(){
   const el=document.getElementById('evalTable');const ws=S.workers.filter(w=>w.active!==false&&inDept(w));
   if(!ws.length){el.innerHTML=filterNote()+'<div class="empty">أضف العمال أولا.</div>';return;}
   const cr=S.settings.criteria,evs=S.evals[ym(curY,curM)]||{};
-  el.innerHTML=filterNote()+`<table><thead><tr><th>العامل</th>${cr.map(c=>`<th title="الوزن ${esc(c.weight)}">${esc(c.name)}<br><small style="font-weight:400">وزن ${esc(c.weight)}</small></th>`).join('')}<th>أيام غياب غير مبرر</th><th>النتيجة</th><th>ملاحظة</th></tr></thead><tbody>
+  el.innerHTML=filterNote()+`<table><thead><tr><th>العامل</th>${cr.map(c=>`<th data-l="${esc(c.name)} (وزن ${esc(c.weight)})" title="الوزن ${esc(c.weight)}">${esc(c.name)}<br><small style="font-weight:400">وزن ${esc(c.weight)}</small></th>`).join('')}<th>أيام غياب غير مبرر</th><th>النتيجة</th><th>ملاحظة</th></tr></thead><tbody>
   ${ws.map(w=>{const ev=evs[w.id]||{s:{}};return `<tr><td>${who(w,w.job)}</td>
     ${cr.map(c=>`<td><input class="score" type="number" min="0" max="10" step="0.5" value="${ev.s&&ev.s[c.id]!==undefined?esc(ev.s[c.id]):''}" oninput="setScore('${w.id}','${c.id}',this.value)"></td>`).join('')}
     <td><input class="score" type="number" min="0" step="1" value="${ev.abs?esc(ev.abs):''}" oninput="setEvalField('${w.id}','abs',this.value)"></td>
@@ -580,12 +632,12 @@ function renderSlip(){
         <div>أيام الغياب غير المبرر<b>${r.abs||0}</b></div>
         <div>الترتيب في الشركة<b>${r.sc===null?'—':(mr.rows.filter(x=>x.sc!==null&&x.sc>r.sc).length+1)+' / '+mr.rows.filter(x=>x.sc!==null).length}</b></div></div>
       <h5>تفاصيل التقييم</h5>
-      <table><thead><tr><th>المعيار</th><th>الوزن</th><th>النقطة / 10</th><th></th></tr></thead><tbody>
+      <table class="keep"><thead><tr><th>المعيار</th><th>الوزن</th><th>النقطة / 10</th><th></th></tr></thead><tbody>
       ${cr.map(c=>{const v=ev.s&&ev.s[c.id];return `<tr><td>${esc(c.name)}</td><td>${esc(c.weight)}</td><td>${v===undefined||v===''?'—':esc(v)}</td><td>${bar(v===undefined?0:num(v)*10)}</td></tr>`;}).join('')}
       </tbody></table>
       ${ev.note?`<p class="hint" style="margin-top:8px"><b>ملاحظة:</b> ${esc(ev.note)}</p>`:''}
       <h5>المبالغ المستحقة</h5>
-      <table><tbody>
+      <table class="keep"><tbody>
         <tr><td>المنحة الشهرية <small style="color:var(--text3)">(الراتب × ${pct(st.monthlyMax)} × التقييم${r.abs?` − خصم ${r.abs} يوم غياب`:''})</small></td><td class="num">${money(r.bonus)}</td></tr>
         <tr><td>حصة الأرباح <small style="color:var(--text3)">(${pct(st.profitPct)} من ربح الشهر يوزع على المستحقين)</small></td><td class="num">${money(r.share)}</td></tr>
       </tbody><tfoot><tr><td>المجموع المستحق لهذا الشهر</td><td class="num">${money(r.total)}</td></tr></tfoot></table>
@@ -606,7 +658,7 @@ function renderSlip(){
     <table><thead><tr><th>الشهر</th><th>التقييم</th><th>غياب</th><th class="num">المنحة الشهرية</th><th class="num">حصة الأرباح</th><th class="num">المجموع</th></tr></thead><tbody>${bodyRows}</tbody>
     <tfoot><tr><td colspan="3">مجموع الأشهر</td><td class="num">${money(ar?ar.bon:0)}</td><td class="num">${money(ar?ar.sh:0)}</td><td class="num">${money(ar?ar.bon+ar.sh:0)}</td></tr></tfoot></table>
     <h5>الملخص السنوي</h5>
-    <table><tbody>
+    <table class="keep"><tbody>
       <tr><td>مجموع المنح الشهرية</td><td class="num">${money(ar?ar.bon:0)}</td></tr>
       <tr><td>مجموع حصص الأرباح</td><td class="num">${money(ar?ar.sh:0)}</td></tr>
       <tr><td>المنحة السنوية <small style="color:var(--text3)">(الراتب × ${fmt(st.annualMult)} شهر × معدل التقييم)</small></td><td class="num">${money(ar?ar.annual:0)}</td></tr>
@@ -707,6 +759,15 @@ function loadDemo(){
   save();renderAll();toast('تم تحميل بيانات تجريبية');
 }
 
+/* ───── Mobile table labels ───── */
+function labelTables(){
+  document.querySelectorAll('.tbl-wrap table, .slip table:not(.keep)').forEach(t=>{
+    t.classList.add('resp');
+    const hs=[...t.querySelectorAll('thead th')].map(th=>(th.dataset.l||th.textContent).trim().replace(/\s+/g,' '));
+    t.querySelectorAll('tbody tr, tfoot tr').forEach(tr=>{let i=0;[...tr.children].forEach(td=>{const l=td.colSpan>1?'':(hs[i]||'');if(td.dataset.label!==l)td.dataset.label=l;i+=td.colSpan||1;});});
+  });
+}
+
 /* ───── Init ───── */
 function init(){
   const sm=document.getElementById('selMonth'),sy=document.getElementById('selYear');
@@ -725,7 +786,10 @@ function init(){
   document.getElementById('workerModal').addEventListener('click',e=>{if(e.target.id==='workerModal')closeWorker();});
   document.getElementById('slipModal').addEventListener('click',e=>{if(e.target.id==='slipModal')closeSlip();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeWorker();closeSlip();}});
-  bindSettings();renderAll();
+  bindSettings();renderAll();labelTables();
+  let lt=0;const mo=new MutationObserver(()=>{cancelAnimationFrame(lt);lt=requestAnimationFrame(labelTables);});
+  mo.observe(document.querySelector('main'),{childList:true,subtree:true});
+  mo.observe(document.getElementById('slipBody'),{childList:true,subtree:true});
 }
 init();
 </script>
