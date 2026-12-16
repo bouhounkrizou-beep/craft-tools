@@ -4,6 +4,10 @@
   "version": "1.0.0",
   "description": "تقييم العمال والمنح الشهرية والسنوية وتوزيع الأرباح",
   "author": "CRAFT TOOLS",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bouhounkrizou-beep/craft-tools.git"
+  },
   "private": true,
   "main": "main.js",
   "scripts": {
@@ -18,10 +22,24 @@
   "build": {
     "appId": "com.crafttools.evaluation",
     "productName": "CRAFT TOOLS Evaluation",
-    "files": ["main.js", "icon.png", "app/**"],
-    "directories": { "output": "dist", "buildResources": "build" },
+    "files": [
+      "main.js",
+      "icon.png",
+      "app/**"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png"
     },
     "nsis": {
