@@ -1,0 +1,57 @@
+# Builds the Windows installer (.exe) for the worker-evaluation app.
+# On main it publishes the installer as the latest GitHub Release, so it can be
+# downloaded from: https://github.com/<owner>/<repo>/releases/latest
+name: Windows desktop app
+
+on:
+  push:
+    paths:
+      - CRAFT_TOOLS_Evaluation_Primes_AR.html
+      - desktop-app/**
+      - .github/workflows/desktop-app.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        shell: bash
+        run: |
+          git init -q .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+
+      - name: Install
+        working-directory: desktop-app
+        shell: bash
+        run: |
+          node --version
+          npm install --no-audit --no-fund
+
+      - name: Build installer
+        working-directory: desktop-app
+        shell: bash
+        run: npm run dist
+
+      - name: Show result
+        shell: bash
+        run: ls -la desktop-app/dist
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          f=$(ls desktop-app/dist/*.exe | head -1)
+          v=$(node -p "require('./desktop-app/package.json').version")
+          tag="app-v${v}-build${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" "$f" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "CRAFT TOOLS — تقييم العمال (Windows) v${v}" \
+            --notes "برنامج تقييم العمال والمنح لـ Windows. حمّل الملف CRAFT-TOOLS-Evaluation-Setup ثم شغّله لتثبيت البرنامج. سيظهر اختصار على سطح المكتب وفي قائمة ابدأ."

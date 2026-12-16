@@ -1,0 +1,37 @@
+{
+  "name": "craft-tools-evaluation",
+  "productName": "CRAFT TOOLS Evaluation",
+  "version": "1.0.0",
+  "description": "تقييم العمال والمنح الشهرية والسنوية وتوزيع الأرباح",
+  "author": "CRAFT TOOLS",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "prepare-app": "node prepare.js",
+    "start": "node prepare.js && electron .",
+    "dist": "node prepare.js && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.crafttools.evaluation",
+    "productName": "CRAFT TOOLS Evaluation",
+    "files": ["main.js", "icon.png", "app/**"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "CRAFT TOOLS - تقييم العمال",
+      "artifactName": "CRAFT-TOOLS-Evaluation-Setup-${version}.${ext}"
+    }
+  }
+}
